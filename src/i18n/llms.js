@@ -14,6 +14,7 @@ export function llmsText(locale) {
   return [
     "# Adrian Antosiak",
     `> ${t.lead} ${t.intro}`,
+    `## ${S.offer.title}\n\n${list(S.offer)}`,
     `## ${S.change.title}\n\n${list(S.change)}`,
     `## ${S.scope.title}\n\n${list(S.scope)}`,
     `## ${S.process.title}\n\n${list(S.process)}`,

@@ -1,13 +1,30 @@
 {
   "langName": "Polski",
-  "lead": "Przygotowuję firmy na agentów AI.",
-  "service_name": "Przygotowanie firm na agentów AI",
+  "lead": "Buduję aplikacje i strony gotowe na agentów AI.",
+  "service_name": "Aplikacje, strony internetowe i gotowość na agentów AI",
   "email_addr": "czesc@adrianantosiak.pl",
   "phone": "+48 503 751 676",
   "theme_l": "Zmień motyw",
   "privacy_l": "Prywatność",
-  "intro": "Klienci coraz częściej pytają ChatGPT, Gemini czy Perplexity, zamiast przeglądać strony, a część zadań oddają agentom AI. Sprawdzam, czy Twoją firmę da się wtedy znaleźć, zrozumieć i wybrać - i poprawiam to, co stoi na przeszkodzie.",
+  "intro": "Tworzę aplikacje i strony internetowe, a istniejące przygotowuję na nowego odbiorcę. Klienci coraz częściej pytają ChatGPT, Gemini czy Perplexity, zamiast przeglądać strony, a część zadań oddają agentom AI. To, co buduję, ma działać dla ludzi i dla nich.",
   "sections": {
+    "offer": {
+      "title": "Co robię",
+      "items": [
+        [
+          "Aplikacje",
+          "Projektuję i tworzę aplikacje dla firm. Od początku z uporządkowanymi danymi i API, żeby mógł z nich korzystać człowiek, a jutro także agent AI."
+        ],
+        [
+          "Strony internetowe",
+          "Szybkie, czytelne strony: treść dostępna bez JavaScriptu, dane strukturalne, oferta zapisana wprost. Zrozumiałe dla ludzi, wyszukiwarek i asystentów AI."
+        ],
+        [
+          "Gotowość na agentów AI",
+          "Sprawdzam i poprawiam to, co już masz - stronę, sklep, aplikację - tak, żeby AI mogło Twoją firmę znaleźć, zrozumieć i coś w niej załatwić."
+        ]
+      ]
+    },
     "change": {
       "title": "Co się zmienia",
       "items": [
@@ -26,7 +43,7 @@
       ]
     },
     "scope": {
-      "title": "Co robię",
+      "title": "Gotowość na agentów AI: co sprawdzam i wdrażam",
       "items": [
         [
           "Dostęp",
@@ -54,16 +71,16 @@
       "title": "Jak pracuję",
       "items": [
         [
-          "Audyt",
-          "Sprawdzam stronę i odpowiedzi AI. Dostajesz listę: co blokuje agentów, co poprawić najpierw, czego nie ruszać."
+          "Rozpoznanie",
+          "Przy nowym projekcie ustalamy, co ma powstać i dla kogo. Przy istniejącym sprawdzam stronę i odpowiedzi AI, a Ty dostajesz listę: co blokuje agentów, co poprawić najpierw, czego nie ruszać."
         ],
         [
-          "Wdrożenie",
-          "Poprawki wprowadzam sam albo razem z Twoim zespołem."
+          "Budowa i wdrożenie",
+          "Buduję lub poprawiam sam albo razem z Twoim zespołem."
         ],
         [
           "Pomiar",
-          "Sprawdzamy ponownie po zmianach. Standardy w tej dziedzinie zmieniają się co kilka miesięcy, więc wynik warto powtarzać."
+          "Po zmianach sprawdzamy ponownie. Standardy w tej dziedzinie zmieniają się co kilka miesięcy, więc wynik warto powtarzać."
         ]
       ]
     },

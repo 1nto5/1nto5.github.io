@@ -1,13 +1,30 @@
 {
   "langName": "English",
-  "lead": "I get businesses ready for AI agents.",
-  "service_name": "AI agent readiness for businesses",
+  "lead": "I build apps and websites ready for AI agents.",
+  "service_name": "Apps, websites and AI agent readiness",
   "email_addr": "hi@adrianantosiak.pl",
   "phone": "+48 503 751 676",
   "theme_l": "Switch theme",
   "privacy_l": "Privacy",
-  "intro": "More and more customers ask ChatGPT, Gemini or Perplexity instead of browsing websites, and hand parts of the job to AI agents. I check whether your business can then be found, understood and chosen - and fix what stands in the way.",
+  "intro": "I build apps and websites, and get existing ones ready for a new kind of visitor. More and more customers ask ChatGPT, Gemini or Perplexity instead of browsing websites, and hand parts of the job to AI agents. What I build has to work for people and for them.",
   "sections": {
+    "offer": {
+      "title": "What I do",
+      "items": [
+        [
+          "Apps",
+          "I design and build apps for businesses. With orderly data and an API from the start, so a person can use them today and an AI agent tomorrow."
+        ],
+        [
+          "Websites",
+          "Fast, readable websites: content available without JavaScript, structured data, the offer stated outright. Clear to people, search engines and AI assistants."
+        ],
+        [
+          "AI agent readiness",
+          "I check and fix what you already have - a website, a store, an app - so that AI can find your business, understand it and get something done there."
+        ]
+      ]
+    },
     "change": {
       "title": "What is changing",
       "items": [
@@ -26,7 +43,7 @@
       ]
     },
     "scope": {
-      "title": "What I do",
+      "title": "AI agent readiness: what I check and implement",
       "items": [
         [
           "Access",
@@ -54,12 +71,12 @@
       "title": "How I work",
       "items": [
         [
-          "Audit",
-          "I check the site and the AI answers. You get a list: what blocks agents, what to fix first, what to leave alone."
+          "Discovery",
+          "For a new project we settle what is to be built and for whom. For an existing one I check the site and the AI answers, and you get a list: what blocks agents, what to fix first, what to leave alone."
         ],
         [
-          "Implementation",
-          "I make the fixes myself or together with your team."
+          "Build and implementation",
+          "I build or fix it myself or together with your team."
         ],
         [
           "Measurement",

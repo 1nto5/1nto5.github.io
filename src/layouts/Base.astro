@@ -33,8 +33,8 @@ const serviceJsonLd = page === "home" && {
   provider: { "@type": "Person", name: "Adrian Antosiak", url: SITE + "/" },
   hasOfferCatalog: {
     "@type": "OfferCatalog",
-    name: t.sections.scope.title,
-    itemListElement: t.sections.scope.items.map(([name, description]) => ({
+    name: t.sections.offer.title,
+    itemListElement: t.sections.offer.items.map(([name, description]) => ({
       "@type": "Offer",
       itemOffered: { "@type": "Service", name, description },
     })),

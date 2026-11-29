@@ -45,14 +45,14 @@ export function getMeta(locale, page = "home") {
   return {
     ...localeBase,
     title: isEn
-      ? "Adrian Antosiak - getting businesses ready for AI agents"
-      : "Adrian Antosiak - przygotowanie firm na agentów AI",
+      ? "Adrian Antosiak - apps and websites ready for AI agents"
+      : "Adrian Antosiak - aplikacje i strony gotowe na agentów AI",
     description: isEn
-      ? "Audit and implementation of AI agent readiness: access for AI bots, readable content and data, visibility in ChatGPT, Gemini and Perplexity answers, MCP and commerce protocols."
-      : "Audyt i wdrożenie gotowości na agentów AI: dostęp dla botów AI, czytelna treść i dane, widoczność w odpowiedziach ChatGPT, Gemini i Perplexity, MCP i protokoły zakupowe.",
+      ? "Apps and websites built for people and AI agents, and AI agent readiness for existing ones: access for AI bots, readable content and data, visibility in ChatGPT, Gemini and Perplexity answers, MCP and commerce protocols."
+      : "Aplikacje i strony internetowe tworzone dla ludzi i agentów AI oraz przygotowanie istniejących na agentów AI: dostęp dla botów AI, czytelna treść i dane, widoczność w odpowiedziach ChatGPT, Gemini i Perplexity, MCP i protokoły zakupowe.",
     ogImageAlt: isEn
-      ? "Adrian Antosiak - businesses ready for AI agents"
-      : "Adrian Antosiak - firmy gotowe na agentów AI",
+      ? "Adrian Antosiak - apps and websites ready for AI agents"
+      : "Adrian Antosiak - aplikacje i strony gotowe na agentów AI",
     llmsPath: isEn ? "/en/llms.txt" : "/llms.txt",
   };
 }
