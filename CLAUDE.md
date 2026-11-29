@@ -1,19 +1,19 @@
 # adrianantosiak.pl
 
-Personal site for Adrian Antosiak. One screen, text only, Polish + English. Astro 5 static site, Tailwind CSS 4, bun. No client framework: do not reintroduce one for text.
+Personal site for Adrian Antosiak. One scrolling page offering apps, websites and AI agent readiness, text only, Polish + English. Astro 5 static site, Tailwind CSS 4, bun. No client framework: do not reintroduce one for text.
 
 - The whole page is `src/components/Home.astro`; intro `src/components/Intro.astro`; head and SEO `src/layouts/Base.astro`; tokens, fonts and themes `src/styles/global.css`.
 - Design, motion, themes and image assets: `docs/design.md`. Read it before changing anything visual.
 - Deployment, domain, DNS, email and Search Console: `docs/domain.md`; one-off setup lessons: `docs/setup-history.md`.
 - A push to `main` deploys https://adrianantosiak.pl through GitHub Actions.
 
-## Content scope (decided, do not widen)
+## Content scope (decided 2026-11-29 at Adrian's request, replaces the one-screen page)
 
-- The site is a **minimal one-screen text page**: name, one general sentence, email, phone. Nothing else. It deliberately does **not** describe services, list pillars, name technologies, show projects, prices, process, availability or social proof.
-- **Do not reintroduce** the removed layer: the AI / applications / websites sections, the pinned scrollytelling scenes and their canvases, the particle backdrop and its old scroll-scrubbed A.A monogram (the current animated intro in `Intro.astro` stays), the fixed pill navbar with scroll-spy, the service chips, the contact card, the `#prerender` no-JS fallback. All of it is in git history (last commit before the cut) if it is ever wanted back; it is not to come back by drift.
-- The one line carries all the positioning: PL `aplikacje / AI / www` / EN `apps / AI / web`. Areas named, nothing described. If it grows into a sentence about what he does for you, it has become the thing that was cut.
-- The one exception is the **end card**: the page does not scroll, so a scroll attempt (wheel down, swipe up, ArrowDown / PageDown / End / Space) swaps the copy block in `main` for a title card in the same spot - `Koniec.` / `The End.` in the wordmark's size with the accent period, one short line (`end_l`: `Napisz lub zadzwoń.` / `Write or call.`), and the same two contact links. Header and footer do not move. Scroll up, ArrowUp / PageUp / Home or Escape swap back at once (`--rise-base` is zeroed on the home block so the copy does not wait for an intro that already ran). The card opens with `.aa-iris`, a circle growing out of the block, and its lines paint in with `.aa-rise`. A 700 ms lock stops one wheel gesture from toggling twice. It is a joke about the page ending, not a second page: no new copy goes on it.
-- Adding anything to the page means it stops fitting one viewport. That is the test: the page must not scroll at 1440x900 or at 390x844.
+- The site offers **three things, all framed by AI agents: apps, websites, and agent readiness for what a business already has** (agent readiness / AI visibility). Apps and websites are not a side note and agent readiness is not the only offer; the agent context is what ties the three together. One page per locale, plain text, in this order: opening screen (wordmark, `lead`, `intro`, contact links), then numbered sections `offer` (the three), `change`, `scope` (the agent-readiness layers), `process`, `faq`, `contact`. All copy lives in `sections` in the i18n files.
+- **No invented facts about Adrian**: no clients, case studies, numbers, years of experience, prices, timelines or guarantees unless he supplies them. Market statistics stay off the page too; the claims that are there (Google's position on llms.txt) come from the research in `docs/agent-readiness-research.md` - re-check them there before rewording.
+- Keep it to those three, tied to agents. Do not drift to a general studio page listing technologies, and do not bring back the old removed layer (pinned scrollytelling scenes and canvases, particle backdrop, pill navbar with scroll-spy, service chips, contact card, `#prerender` fallback) or the end card that hijacked scroll. The page scrolls normally now.
+- **The site must pass its own pitch.** Everything is server-rendered text with no JS needed to read it; `robots.txt` carries a `Content-Signal` line and welcomes AI bots; `/llms.txt` and `/en/llms.txt` are the page as Markdown, generated from the same i18n strings (`src/i18n/llms.js`) and linked with `rel="alternate" type="text/markdown"`; JSON-LD carries `Service` with an offer catalog and `FAQPage`, built from the same strings. Change the copy in the i18n files and all three follow.
+- Contact stays `mailto:` and `tel:` only: no form, no analytics, or the privacy policy stops being true.
 
 ## Location / positioning
 

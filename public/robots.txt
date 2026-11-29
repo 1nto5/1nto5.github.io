@@ -1,4 +1,8 @@
+# Everyone is welcome, AI crawlers and agents included.
+# Content-Signal (contentsignals.org) states what the content may be used for.
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
+# The page as Markdown: https://adrianantosiak.pl/llms.txt
 Sitemap: https://adrianantosiak.pl/sitemap-index.xml

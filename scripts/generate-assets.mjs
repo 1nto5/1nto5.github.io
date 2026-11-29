@@ -104,13 +104,13 @@ await sharp(Buffer.from(faviconSvg))
 console.log("wrote apple-touch-icon.png");
 
 // og.png / og-en.png 1200x630
-await sharp(Buffer.from(ogSvg("aplikacje / AI / www")))
+await sharp(Buffer.from(ogSvg("aplikacje i strony gotowe na agentów AI")))
   .resize(1200, 630)
   .png()
   .toFile(resolve(OUT, "og.png"));
 console.log("wrote og.png");
 
-await sharp(Buffer.from(ogSvg("apps / AI / web")))
+await sharp(Buffer.from(ogSvg("apps and websites ready for AI agents")))
   .resize(1200, 630)
   .png()
   .toFile(resolve(OUT, "og-en.png"));

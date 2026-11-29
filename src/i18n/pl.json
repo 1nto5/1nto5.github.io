@@ -1,12 +1,115 @@
 {
   "langName": "Polski",
-  "lead": "aplikacje / AI / www",
+  "lead": "Buduję aplikacje i strony gotowe na agentów AI.",
+  "service_name": "Aplikacje, strony internetowe i gotowość na agentów AI",
   "email_addr": "czesc@adrianantosiak.pl",
   "phone": "+48 503 751 676",
   "theme_l": "Zmień motyw",
   "privacy_l": "Prywatność",
-  "end_title": "Koniec",
-  "end_l": "Napisz lub zadzwoń.",
+  "intro": "Tworzę aplikacje i strony internetowe, a istniejące przygotowuję na nowego odbiorcę. Klienci coraz częściej pytają ChatGPT, Gemini czy Perplexity, zamiast przeglądać strony, a część zadań oddają agentom AI. To, co buduję, ma działać dla ludzi i dla nich.",
+  "sections": {
+    "offer": {
+      "title": "Co robię",
+      "items": [
+        [
+          "Aplikacje",
+          "Projektuję i tworzę aplikacje dla firm. Od początku z uporządkowanymi danymi i API, żeby mógł z nich korzystać człowiek, a jutro także agent AI."
+        ],
+        [
+          "Strony internetowe",
+          "Szybkie, czytelne strony: treść dostępna bez JavaScriptu, dane strukturalne, oferta zapisana wprost. Zrozumiałe dla ludzi, wyszukiwarek i asystentów AI."
+        ],
+        [
+          "Gotowość na agentów AI",
+          "Sprawdzam i poprawiam to, co już masz - stronę, sklep, aplikację - tak, żeby AI mogło Twoją firmę znaleźć, zrozumieć i coś w niej załatwić."
+        ]
+      ]
+    },
+    "change": {
+      "title": "Co się zmienia",
+      "items": [
+        [
+          "Pytanie zamiast wyszukiwania",
+          "Odpowiedź AI wymienia kilka firm. Twoją albo konkurencję."
+        ],
+        [
+          "Agent czyta inaczej niż człowiek",
+          "Nie widzi tego, co dociąga skrypt, gubi się w formularzach i potrzebuje jasnych faktów: co oferujesz, komu, za ile, jak się skontaktować."
+        ],
+        [
+          "Strony powstały dla ludzi i dla Google",
+          "Większość nie mówi agentom AI, czy mogą wejść, co wolno im zrobić z treścią i jak mogą coś załatwić."
+        ]
+      ],
+      "fig": {
+        "q": "kogo polecasz w mojej branży?",
+        "you": "Twoja firma?"
+      }
+    },
+    "scope": {
+      "title": "Gotowość na agentów AI: co sprawdzam i wdrażam",
+      "items": [
+        [
+          "Dostęp",
+          "Czy boty i agenci AI w ogóle mogą wejść: robots.txt, reguły dla botów AI, mapa strony, blokady po drodze."
+        ],
+        [
+          "Czytelność",
+          "Treść dostępna bez JavaScriptu, wersja w Markdownie, dane strukturalne schema.org, fakty o ofercie zapisane wprost."
+        ],
+        [
+          "Widoczność w AI",
+          "Sprawdzam, co ChatGPT, Gemini, Perplexity i Claude odpowiadają na pytania Twoich klientów, kogo cytują i dlaczego. Bywa to nazywane GEO albo AEO."
+        ],
+        [
+          "Działanie",
+          "Agent może coś załatwić, a nie tylko przeczytać: zapytanie, rezerwacja, zamówienie. API, serwer MCP, WebMCP i protokoły zakupowe (UCP, ACP) tam, gdzie mają sens."
+        ],
+        [
+          "Agenci w firmie",
+          "Porządkuję wiedzę, dokumentację i narzędzia firmy tak, żeby agenci AI Twojego zespołu mieli na czym pracować."
+        ]
+      ]
+    },
+    "process": {
+      "title": "Jak pracuję",
+      "items": [
+        [
+          "Rozpoznanie",
+          "Przy nowym projekcie ustalamy, co ma powstać i dla kogo. Przy istniejącym sprawdzam stronę i odpowiedzi AI, a Ty dostajesz listę: co blokuje agentów, co poprawić najpierw, czego nie ruszać."
+        ],
+        [
+          "Budowa i wdrożenie",
+          "Buduję lub poprawiam sam albo razem z Twoim zespołem."
+        ],
+        [
+          "Pomiar",
+          "Po zmianach sprawdzamy ponownie. Standardy w tej dziedzinie zmieniają się co kilka miesięcy, więc wynik warto powtarzać."
+        ]
+      ]
+    },
+    "faq": {
+      "title": "Pytania",
+      "items": [
+        [
+          "Czym to się różni od SEO?",
+          "SEO zostaje podstawą: asystenci AI korzystają z wyszukiwarek, więc bez niego nie ma o czym mówić. Dochodzi to, czego SEO nie obejmuje: czy agent może wejść na stronę, zrozumieć ofertę i coś na niej załatwić."
+        ],
+        [
+          "Czy wystarczy dodać plik llms.txt?",
+          "Nie. Google podaje wprost, że jego wyszukiwarka takich plików nie używa i że nie są potrzebne do widoczności w jej funkcjach AI. Sam plik niczego więc nie załatwia. Zaczynam od tego, co działa: dostęp, czytelna treść, dane. Nowe standardy dokładam wtedy, gdy mają sens dla Twojej firmy."
+        ],
+        [
+          "Czy to tylko dla sklepów internetowych?",
+          "Nie. Agent tak samo szuka usługodawcy, porównuje oferty i umawia termin. Protokoły zakupowe to jedna z warstw, potrzebna tylko części firm."
+        ]
+      ]
+    },
+    "contact": {
+      "title": "Kontakt",
+      "lead": "Napisz lub zadzwoń."
+    }
+  },
   "privacy": {
     "heading": "Polityka prywatności",
     "lead": "Ta strona - adrianantosiak.pl - nie używa plików cookie śledzących, nie zbiera analityki ani nie wyświetla reklam. Dane osobowe przetwarzam tylko wtedy, gdy sam wyślesz mi e-mail lub zadzwonisz.",
