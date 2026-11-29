@@ -8,7 +8,7 @@ Moved verbatim from `CLAUDE.md` on 2026-11-24. Read before changing anything vis
 - The end card, its script, the `.aa-iris` animation and the `end_*` strings are gone, and so is the "must fit one viewport" test. The check now is: no horizontal overflow at 390 and 1440.
 - JSON-LD now does carry the offer (`Service` + `OfferCatalog`, `FAQPage`), built in `Base.astro` from the i18n strings.
 - The share cards carry the new line: `firmy gotowe na agentów AI` / `businesses ready for AI agents`.
-- The entry reveal covers the opening screen and the chrome only; sections below the fold are static.
+- The entry reveal covers the opening screen, the chrome and the first section (its rule and heading show in the first viewport, so it paints in last, at 0.7s, or it would sit beside the monogram during the intro). Sections below the fold are static.
 
 ## Tech and design
 

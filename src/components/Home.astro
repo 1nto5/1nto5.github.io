@@ -111,7 +111,12 @@ const lists = [
            icons, no client script - an agent reads exactly what a person
            does. -->
       {lists.map(([id, s], i) => (
-        <section id={id} aria-labelledby={`${id}-h`} class={sectionClass}>
+        <section
+          id={id}
+          aria-labelledby={`${id}-h`}
+          class={i === 0 ? `aa-rise ${sectionClass}` : sectionClass}
+          style={i === 0 ? "animation-delay: calc(var(--rise-base, 0s) + 0.7s)" : undefined}
+        >
           <h2 id={`${id}-h`} class={headClass}>
             <span class="mr-3 text-[0.6875rem] font-normal tracking-[0.18em] text-accent" aria-hidden="true">0{i + 1}</span>{s.title}
           </h2>

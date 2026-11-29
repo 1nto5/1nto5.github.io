@@ -1,6 +1,7 @@
 {
   "langName": "English",
   "lead": "I get businesses ready for AI agents.",
+  "service_name": "AI agent readiness for businesses",
   "email_addr": "hi@adrianantosiak.pl",
   "phone": "+48 503 751 676",
   "theme_l": "Switch theme",
@@ -75,7 +76,7 @@
         ],
         [
           "Is adding an llms.txt file enough?",
-          "No. Google states that such files are not needed for visibility in its AI features, and search bots rarely fetch them. They are used mostly by coding agents. I start with what works: access, readable content, data. Newer standards get added when they make sense for your business."
+          "No. Google states outright that its search does not use such files and that they are not needed for visibility in its AI features. The file alone settles nothing. I start with what works: access, readable content, data. Newer standards get added when they make sense for your business."
         ],
         [
           "Is this only for online stores?",

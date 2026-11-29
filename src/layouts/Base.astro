@@ -26,8 +26,8 @@ const t = getTranslations(locale);
 const serviceJsonLd = page === "home" && {
   "@context": "https://schema.org",
   "@type": "Service",
-  name: t.lead,
-  description: t.intro,
+  name: t.service_name,
+  description: `${t.lead} ${t.intro}`,
   url: canonical,
   inLanguage: meta.htmlLang,
   provider: { "@type": "Person", name: "Adrian Antosiak", url: SITE + "/" },

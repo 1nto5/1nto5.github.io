@@ -1,6 +1,7 @@
 {
   "langName": "Polski",
   "lead": "Przygotowuję firmy na agentów AI.",
+  "service_name": "Przygotowanie firm na agentów AI",
   "email_addr": "czesc@adrianantosiak.pl",
   "phone": "+48 503 751 676",
   "theme_l": "Zmień motyw",
@@ -75,7 +76,7 @@
         ],
         [
           "Czy wystarczy dodać plik llms.txt?",
-          "Nie. Google podaje, że takie pliki nie są potrzebne do widoczności w jego funkcjach AI, a boty wyszukiwarek rzadko je pobierają. Korzystają z nich głównie agenci programistyczni. Zaczynam od tego, co działa: dostęp, czytelna treść, dane. Nowe standardy dokładam wtedy, gdy mają sens dla Twojej firmy."
+          "Nie. Google podaje wprost, że jego wyszukiwarka takich plików nie używa i że nie są potrzebne do widoczności w jej funkcjach AI. Sam plik niczego więc nie załatwia. Zaczynam od tego, co działa: dostęp, czytelna treść, dane. Nowe standardy dokładam wtedy, gdy mają sens dla Twojej firmy."
         ],
         [
           "Czy to tylko dla sklepów internetowych?",
