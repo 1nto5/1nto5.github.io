@@ -44,10 +44,15 @@ export function getMeta(locale, page = "home") {
 
   return {
     ...localeBase,
-    title: "Adrian Antosiak",
+    title: isEn
+      ? "Adrian Antosiak - getting businesses ready for AI agents"
+      : "Adrian Antosiak - przygotowanie firm na agentów AI",
     description: isEn
-      ? "Adrian Antosiak - apps / AI / web"
-      : "Adrian Antosiak - aplikacje / AI / www",
-    ogImageAlt: "Adrian Antosiak",
+      ? "Audit and implementation of AI agent readiness: access for AI bots, readable content and data, visibility in ChatGPT, Gemini and Perplexity answers, MCP and commerce protocols."
+      : "Audyt i wdrożenie gotowości na agentów AI: dostęp dla botów AI, czytelna treść i dane, widoczność w odpowiedziach ChatGPT, Gemini i Perplexity, MCP i protokoły zakupowe.",
+    ogImageAlt: isEn
+      ? "Adrian Antosiak - businesses ready for AI agents"
+      : "Adrian Antosiak - firmy gotowe na agentów AI",
+    llmsPath: isEn ? "/en/llms.txt" : "/llms.txt",
   };
 }

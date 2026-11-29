@@ -10,6 +10,17 @@ const otherLabel = otherLocale === "en" ? "EN" : "PL";
 const privacyHref = locale === "en" ? "/en/privacy/" : "/prywatnosc/";
 const tel = t.phone.replace(/\s/g, "");
 const railClass = "aa-rev aa-rise text-[0.6875rem] uppercase tracking-[0.18em] text-ink-3";
+const bodyClass = "max-w-[680px] text-[0.9375rem] leading-[1.6] text-ink-2 md:text-[1rem]";
+const headClass = "text-[1.25rem] font-bold leading-[1.2] text-ink md:text-[1.5rem]";
+const sectionClass = "border-t border-line py-14 md:py-20";
+const S = t.sections;
+// Section ids are the same in both locales, so a link survives a language switch.
+const lists = [
+  ["zmiana", S.change],
+  ["zakres", S.scope],
+  ["proces", S.process],
+  ["pytania", S.faq],
+];
 ---
 
 <!-- Terminal register: everything is mono, the services line ends in a
@@ -47,59 +58,80 @@ const railClass = "aa-rev aa-rise text-[0.6875rem] uppercase tracking-[0.18em] t
       </button>
     </header>
 
-    <main class="flex flex-1 items-center">
-      <div id="aa-home" class="max-w-[620px]">
-        <!-- The wordmark is the monogram written out: letter, accent dot,
-             letter. The three spans are also what the intro lands on, so it
-             measures real glyph boxes instead of counting characters. The
-             aria-label keeps the spoken name a name, not "Adrian dot". -->
-        <h1
-          aria-label="Adrian Antosiak"
-          class="aa-rise text-[clamp(1.75rem,0.48rem_+_5.2vw,3.25rem)] font-bold leading-[1.1] text-ink"
-          style="animation-delay: calc(var(--rise-base, 0s) + 0.16s)"
-        ><span data-glyph="a1">A</span>drian<span data-glyph="dot" class="text-accent">.</span><span data-glyph="a2">A</span>ntosiak</h1>
+    <main class="flex-1">
+      <!-- The opening screen: wordmark, the one-line offer, a short
+           paragraph, the contact links. It takes most of the first viewport
+           and leaves the next section's rule showing, so the page reads as
+           one that continues. -->
+      <section id="aa-home" class="flex min-h-[78svh] items-center py-16">
+        <div class="max-w-[680px]">
+          <!-- The wordmark is the monogram written out: letter, accent dot,
+               letter. The three spans are also what the intro lands on, so it
+               measures real glyph boxes instead of counting characters. The
+               aria-label keeps the spoken name a name, not "Adrian dot". -->
+          <h1
+            aria-label="Adrian Antosiak"
+            class="aa-rise text-[clamp(1.75rem,0.48rem_+_5.2vw,3.25rem)] font-bold leading-[1.1] text-ink"
+            style="animation-delay: calc(var(--rise-base, 0s) + 0.16s)"
+          ><span data-glyph="a1">A</span>drian<span data-glyph="dot" class="text-accent">.</span><span data-glyph="a2">A</span>ntosiak</h1>
 
-        <p
-          class="aa-rise mt-4 text-[0.9375rem] leading-[1.6] text-ink-2 md:text-[1rem]"
-          style="animation-delay: calc(var(--rise-base, 0s) + 0.28s)"
-        >
-          {t.lead}<span class="aa-cursor ml-1.5" aria-hidden="true"></span>
-        </p>
+          <p
+            class="aa-rise mt-4 text-[1rem] leading-[1.5] text-ink md:text-[1.25rem]"
+            style="animation-delay: calc(var(--rise-base, 0s) + 0.28s)"
+          >
+            {t.lead}<span class="aa-cursor ml-1.5" aria-hidden="true"></span>
+          </p>
 
-        <div class="aa-rise mt-10 flex flex-col items-start gap-1.5" style="animation-delay: calc(var(--rise-base, 0s) + 0.4s)">
-          <a
-            href={`mailto:${t.email_addr}`}
-            data-label={t.email_addr}
-            class="aa-rev text-[0.9375rem] leading-[1.6] text-ink underline decoration-line underline-offset-[5px] md:text-[1rem]"
-          >
-            {t.email_addr}
-          </a>
-          <a
-            href={`tel:${tel}`}
-            data-label={t.phone}
-            class="aa-rev text-[0.9375rem] leading-[1.6] text-ink-3 underline decoration-transparent underline-offset-[5px] md:text-[1rem]"
-          >
-            {t.phone}
-          </a>
+          <p
+            class={`aa-rise mt-5 ${bodyClass}`}
+            style="animation-delay: calc(var(--rise-base, 0s) + 0.34s)"
+          >{t.intro}</p>
+
+          <div class="aa-rise mt-10 flex flex-col items-start gap-1.5" style="animation-delay: calc(var(--rise-base, 0s) + 0.4s)">
+            <a
+              href={`mailto:${t.email_addr}`}
+              data-label={t.email_addr}
+              class="aa-rev text-[0.9375rem] leading-[1.6] text-ink underline decoration-line underline-offset-[5px] md:text-[1rem]"
+            >
+              {t.email_addr}
+            </a>
+            <a
+              href={`tel:${tel}`}
+              data-label={t.phone}
+              class="aa-rev text-[0.9375rem] leading-[1.6] text-ink-3 underline decoration-transparent underline-offset-[5px] md:text-[1rem]"
+            >
+              {t.phone}
+            </a>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <!-- The page does not scroll, so a scroll attempt is the one thing left
-           to do. It gets the old cartoon ending: the copy swaps for a title
-           card in the same spot, the chrome stays put. Scrolling back up (or
-           Escape) brings the page back. -->
-      <div id="aa-end" class="aa-iris max-w-[620px]" hidden>
-        <p
-          class="aa-rise text-[clamp(1.75rem,0.48rem_+_5.2vw,3.25rem)] font-bold leading-[1.1] text-ink"
-          style="animation-delay: 0.16s"
-        >{t.end_title}<span class="text-accent">.</span></p>
+      <!-- The offer, as plain text: every section is a numbered heading on
+           the rail and a definition list on the same left axis. No cards, no
+           icons, no client script - an agent reads exactly what a person
+           does. -->
+      {lists.map(([id, s], i) => (
+        <section id={id} aria-labelledby={`${id}-h`} class={sectionClass}>
+          <h2 id={`${id}-h`} class={headClass}>
+            <span class="mr-3 text-[0.6875rem] font-normal tracking-[0.18em] text-accent" aria-hidden="true">0{i + 1}</span>{s.title}
+          </h2>
+          <dl class="mt-8 flex max-w-[860px] flex-col gap-7">
+            {s.items.map(([term, desc]) => (
+              <div class="grid gap-1.5 md:grid-cols-[17rem_1fr] md:gap-8">
+                <dt class="text-[0.9375rem] font-medium leading-[1.6] text-ink md:text-[1rem]">{term}</dt>
+                <dd class={bodyClass}>{desc}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
 
-        <p
-          class="aa-rise mt-4 text-[0.9375rem] leading-[1.6] text-ink-2 md:text-[1rem]"
-          style="animation-delay: 0.28s"
-        >{t.end_l}</p>
-
-        <div class="aa-rise mt-10 flex flex-col items-start gap-1.5" style="animation-delay: 0.4s">
+      <section id="kontakt" aria-labelledby="kontakt-h" class={sectionClass}>
+        <h2 id="kontakt-h" class={headClass}>
+          <span class="mr-3 text-[0.6875rem] font-normal tracking-[0.18em] text-accent" aria-hidden="true">0{lists.length + 1}</span>{S.contact.title}
+        </h2>
+        <p class={`mt-6 ${bodyClass}`}>{S.contact.lead}</p>
+        <div class="mt-6 flex flex-col items-start gap-1.5">
           <a
             href={`mailto:${t.email_addr}`}
             data-label={t.email_addr}
@@ -111,10 +143,10 @@ const railClass = "aa-rev aa-rise text-[0.6875rem] uppercase tracking-[0.18em] t
             class="aa-rev text-[0.9375rem] leading-[1.6] text-ink-3 underline decoration-transparent underline-offset-[5px] md:text-[1rem]"
           >{t.phone}</a>
         </div>
-      </div>
+      </section>
     </main>
 
-    <footer class="flex items-center justify-start">
+    <footer class="flex items-center justify-start border-t border-line pt-6">
       <a
         href={privacyHref}
         class={railClass}
@@ -246,65 +278,6 @@ const railClass = "aa-rev aa-rise text-[0.6875rem] uppercase tracking-[0.18em] t
       grid.style.opacity = "0";
     });
   }
-</script>
-
-<script>
-  // Scroll intent flips between the page and the end card. Down (wheel,
-  // swipe up, ArrowDown / PageDown / End / Space) closes the iris; up (or
-  // Escape) opens it again. A short lock keeps one wheel gesture from
-  // toggling twice.
-  const home = document.getElementById("aa-home");
-  const end = document.getElementById("aa-end");
-  let lock = 0;
-
-  function show(on) {
-    if (!home || !end || end.hidden === !on) return;
-    if (lock) return;
-    // Coming back, the copy should not wait for an intro that already ran.
-    home.style.setProperty("--rise-base", "0s");
-    const from = on ? home : end;
-    const to = on ? end : home;
-    const focused = document.activeElement;
-    const hadFocus = focused instanceof HTMLElement && from.contains(focused);
-    home.hidden = on;
-    end.hidden = !on;
-    // Hiding the block that holds focus would drop it to <body>. Hand it to
-    // the same link in the block now shown (both carry the contact links),
-    // or to its first link.
-    if (hadFocus) {
-      const href = focused.getAttribute("href");
-      const twin = href ? to.querySelector(`a[href="${CSS.escape(href)}"]`) : null;
-      (twin || to.querySelector("a"))?.focus({ preventScroll: true });
-    }
-    lock = window.setTimeout(() => (lock = 0), 700);
-  }
-
-  window.addEventListener(
-    "wheel",
-    (e) => {
-      if (Math.abs(e.deltaY) < 4) return;
-      show(e.deltaY > 0);
-    },
-    { passive: true },
-  );
-
-  let touchY = 0;
-  window.addEventListener("touchstart", (e) => (touchY = e.touches[0].clientY), { passive: true });
-  window.addEventListener(
-    "touchmove",
-    (e) => {
-      const d = touchY - e.touches[0].clientY;
-      if (Math.abs(d) > 24) show(d > 0);
-    },
-    { passive: true },
-  );
-
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") return show(false);
-    if (e.target !== document.body && !end?.contains(e.target) && !home?.contains(e.target)) return;
-    if (["ArrowDown", "PageDown", "End", " "].includes(e.key)) show(true);
-    if (["ArrowUp", "PageUp", "Home"].includes(e.key)) show(false);
-  });
 </script>
 
 <script>

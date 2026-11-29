@@ -1,12 +1,93 @@
 {
   "langName": "Polski",
-  "lead": "aplikacje / AI / www",
+  "lead": "Przygotowuję firmy na agentów AI.",
   "email_addr": "czesc@adrianantosiak.pl",
   "phone": "+48 503 751 676",
   "theme_l": "Zmień motyw",
   "privacy_l": "Prywatność",
-  "end_title": "Koniec",
-  "end_l": "Napisz lub zadzwoń.",
+  "intro": "Klienci coraz częściej pytają ChatGPT, Gemini czy Perplexity, zamiast przeglądać strony, a część zadań oddają agentom AI. Sprawdzam, czy Twoją firmę da się wtedy znaleźć, zrozumieć i wybrać - i poprawiam to, co stoi na przeszkodzie.",
+  "sections": {
+    "change": {
+      "title": "Co się zmienia",
+      "items": [
+        [
+          "Pytanie zamiast wyszukiwania",
+          "Odpowiedź AI wymienia kilka firm. Twoją albo konkurencję."
+        ],
+        [
+          "Agent czyta inaczej niż człowiek",
+          "Nie widzi tego, co dociąga skrypt, gubi się w formularzach i potrzebuje jasnych faktów: co oferujesz, komu, za ile, jak się skontaktować."
+        ],
+        [
+          "Strony powstały dla ludzi i dla Google",
+          "Większość nie mówi agentom AI, czy mogą wejść, co wolno im zrobić z treścią i jak mogą coś załatwić."
+        ]
+      ]
+    },
+    "scope": {
+      "title": "Co robię",
+      "items": [
+        [
+          "Dostęp",
+          "Czy boty i agenci AI w ogóle mogą wejść: robots.txt, reguły dla botów AI, mapa strony, blokady po drodze."
+        ],
+        [
+          "Czytelność",
+          "Treść dostępna bez JavaScriptu, wersja w Markdownie, dane strukturalne schema.org, fakty o ofercie zapisane wprost."
+        ],
+        [
+          "Widoczność w AI",
+          "Sprawdzam, co ChatGPT, Gemini, Perplexity i Claude odpowiadają na pytania Twoich klientów, kogo cytują i dlaczego. Bywa to nazywane GEO albo AEO."
+        ],
+        [
+          "Działanie",
+          "Agent może coś załatwić, a nie tylko przeczytać: zapytanie, rezerwacja, zamówienie. API, serwer MCP, WebMCP i protokoły zakupowe (UCP, ACP) tam, gdzie mają sens."
+        ],
+        [
+          "Agenci w firmie",
+          "Porządkuję wiedzę, dokumentację i narzędzia firmy tak, żeby agenci AI Twojego zespołu mieli na czym pracować."
+        ]
+      ]
+    },
+    "process": {
+      "title": "Jak pracuję",
+      "items": [
+        [
+          "Audyt",
+          "Sprawdzam stronę i odpowiedzi AI. Dostajesz listę: co blokuje agentów, co poprawić najpierw, czego nie ruszać."
+        ],
+        [
+          "Wdrożenie",
+          "Poprawki wprowadzam sam albo razem z Twoim zespołem."
+        ],
+        [
+          "Pomiar",
+          "Sprawdzamy ponownie po zmianach. Standardy w tej dziedzinie zmieniają się co kilka miesięcy, więc wynik warto powtarzać."
+        ]
+      ]
+    },
+    "faq": {
+      "title": "Pytania",
+      "items": [
+        [
+          "Czym to się różni od SEO?",
+          "SEO zostaje podstawą: asystenci AI korzystają z wyszukiwarek, więc bez niego nie ma o czym mówić. Dochodzi to, czego SEO nie obejmuje: czy agent może wejść na stronę, zrozumieć ofertę i coś na niej załatwić."
+        ],
+        [
+          "Czy wystarczy dodać plik llms.txt?",
+          "Nie. Google podaje, że takie pliki nie są potrzebne do widoczności w jego funkcjach AI, a boty wyszukiwarek rzadko je pobierają. Korzystają z nich głównie agenci programistyczni. Zaczynam od tego, co działa: dostęp, czytelna treść, dane. Nowe standardy dokładam wtedy, gdy mają sens dla Twojej firmy."
+        ],
+        [
+          "Czy to tylko dla sklepów internetowych?",
+          "Nie. Agent tak samo szuka usługodawcy, porównuje oferty i umawia termin. Protokoły zakupowe to jedna z warstw, potrzebna tylko części firm."
+        ]
+      ]
+    },
+    "contact": {
+      "title": "Kontakt",
+      "lead": "Napisz lub zadzwoń."
+    }
+  },
   "privacy": {
     "heading": "Polityka prywatności",
     "lead": "Ta strona - adrianantosiak.pl - nie używa plików cookie śledzących, nie zbiera analityki ani nie wyświetla reklam. Dane osobowe przetwarzam tylko wtedy, gdy sam wyślesz mi e-mail lub zadzwonisz.",

@@ -2,6 +2,14 @@
 
 Moved verbatim from `CLAUDE.md` on 2026-11-24. Read before changing anything visual: several details below are load-bearing.
 
+**Changed on 2026-11-29 (the page became a scrolling service page), overriding what is written further down:**
+
+- The page scrolls. The opening screen (`#aa-home`, `min-h-[78svh]`) is the old one-screen block plus a larger `lead` and an `intro` paragraph; below it come numbered sections, each a `border-t border-line` rule, an `<h2>` with an accent rail number, and a `<dl>` (term column 17rem from `md` up, stacked on phones). Everything still sits on the single `max-w-[1100px]` axis. No cards, icons or section-level motion.
+- The end card, its script, the `.aa-iris` animation and the `end_*` strings are gone, and so is the "must fit one viewport" test. The check now is: no horizontal overflow at 390 and 1440.
+- JSON-LD now does carry the offer (`Service` + `OfferCatalog`, `FAQPage`), built in `Base.astro` from the i18n strings.
+- The share cards carry the new line: `firmy gotowe na agentów AI` / `businesses ready for AI agents`.
+- The entry reveal covers the opening screen and the chrome only; sections below the fold are static.
+
 ## Tech and design
 
 - Built with **Astro 5** (static site generation) + `@astrojs/sitemap`. **No client framework** - React and `@astrojs/react` were removed when the site was cut down to one screen; the only JavaScript that ships is the theme toggle in `Home.astro` and the pre-paint theme script in `Base.astro`. Do not reintroduce a framework for text.

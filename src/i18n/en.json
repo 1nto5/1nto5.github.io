@@ -1,12 +1,93 @@
 {
   "langName": "English",
-  "lead": "apps / AI / web",
+  "lead": "I get businesses ready for AI agents.",
   "email_addr": "hi@adrianantosiak.pl",
   "phone": "+48 503 751 676",
   "theme_l": "Switch theme",
   "privacy_l": "Privacy",
-  "end_title": "The End",
-  "end_l": "Write or call.",
+  "intro": "More and more customers ask ChatGPT, Gemini or Perplexity instead of browsing websites, and hand parts of the job to AI agents. I check whether your business can then be found, understood and chosen - and fix what stands in the way.",
+  "sections": {
+    "change": {
+      "title": "What is changing",
+      "items": [
+        [
+          "A question instead of a search",
+          "An AI answer names a few businesses. Yours or a competitor's."
+        ],
+        [
+          "An agent reads differently than a person",
+          "It misses what a script loads later, gets lost in forms and needs plain facts: what you offer, to whom, for how much, how to get in touch."
+        ],
+        [
+          "Websites were built for people and for Google",
+          "Most do not tell AI agents whether they may come in, what they may do with the content, or how to get something done."
+        ]
+      ]
+    },
+    "scope": {
+      "title": "What I do",
+      "items": [
+        [
+          "Access",
+          "Whether AI bots and agents can get in at all: robots.txt, AI bot rules, sitemap, blocks along the way."
+        ],
+        [
+          "Readability",
+          "Content available without JavaScript, a Markdown version, schema.org structured data, facts about the offer stated outright."
+        ],
+        [
+          "AI visibility",
+          "I check what ChatGPT, Gemini, Perplexity and Claude answer to your customers' questions, whom they cite and why. Also known as GEO or AEO."
+        ],
+        [
+          "Action",
+          "An agent can get something done, not just read: an inquiry, a booking, an order. APIs, an MCP server, WebMCP and commerce protocols (UCP, ACP) where they make sense."
+        ],
+        [
+          "Agents inside the company",
+          "I organize the company's knowledge, documentation and tools so your team's AI agents have something to work with."
+        ]
+      ]
+    },
+    "process": {
+      "title": "How I work",
+      "items": [
+        [
+          "Audit",
+          "I check the site and the AI answers. You get a list: what blocks agents, what to fix first, what to leave alone."
+        ],
+        [
+          "Implementation",
+          "I make the fixes myself or together with your team."
+        ],
+        [
+          "Measurement",
+          "We check again after the changes. Standards in this field shift every few months, so the result is worth repeating."
+        ]
+      ]
+    },
+    "faq": {
+      "title": "Questions",
+      "items": [
+        [
+          "How is this different from SEO?",
+          "SEO stays the foundation: AI assistants rely on search engines, so without it there is nothing to talk about. What gets added is what SEO does not cover: whether an agent can enter the site, understand the offer and get something done there."
+        ],
+        [
+          "Is adding an llms.txt file enough?",
+          "No. Google states that such files are not needed for visibility in its AI features, and search bots rarely fetch them. They are used mostly by coding agents. I start with what works: access, readable content, data. Newer standards get added when they make sense for your business."
+        ],
+        [
+          "Is this only for online stores?",
+          "No. An agent looks for a service provider, compares offers and books a slot in just the same way. Commerce protocols are one layer, needed by only some businesses."
+        ]
+      ]
+    },
+    "contact": {
+      "title": "Contact",
+      "lead": "Write or call."
+    }
+  },
   "privacy": {
     "heading": "Privacy Policy",
     "lead": "This site - adrianantosiak.pl - uses no tracking cookies, collects no analytics, and shows no ads. Personal data is processed only when you choose to email or call me.",
