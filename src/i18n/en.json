@@ -40,7 +40,11 @@
           "Websites were built for people and for Google",
           "Most do not tell AI agents whether they may come in, what they may do with the content, or how to get something done."
         ]
-      ]
+      ],
+      "fig": {
+        "q": "who would you recommend?",
+        "you": "Your business?"
+      }
     },
     "scope": {
       "title": "AI agent readiness: what I check and implement",

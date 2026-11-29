@@ -4,11 +4,15 @@ Moved verbatim from `CLAUDE.md` on 2026-11-24. Read before changing anything vis
 
 **Changed on 2026-11-29 (the page became a scrolling service page), overriding what is written further down:**
 
-- The page scrolls. The opening screen (`#aa-home`, `min-h-[78svh]`) is the old one-screen block plus a larger `lead` and an `intro` paragraph; below it come numbered sections, each a `border-t border-line` rule, an `<h2>` with an accent rail number, and a `<dl>` (term column 17rem from `md` up, stacked on phones). Everything still sits on the single `max-w-[1100px]` axis. No cards, icons or section-level motion.
+- The page scrolls. The opening screen (`#aa-home`, `min-h-[78svh]`) is the old one-screen block plus a larger `lead` and an `intro` paragraph; below it come numbered sections, each a `border-t border-line` rule, an `<h2>` with an accent rail number, and a `<dl>` (term column 17rem from `md` up, stacked on phones). Everything still sits on the single `max-w-[1100px]` axis.
 - The end card, its script, the `.aa-iris` animation and the `end_*` strings are gone, and so is the "must fit one viewport" test. The check now is: no horizontal overflow at 390 and 1440.
 - JSON-LD now does carry the offer (`Service` + `OfferCatalog`, `FAQPage`), built in `Base.astro` from the i18n strings.
 - The share cards carry the new line: `aplikacje i strony gotowe na agentów AI` / `apps and websites ready for AI agents`.
-- The entry reveal covers the opening screen, the chrome and the first section (its rule and heading show in the first viewport, so it paints in last, at 0.7s, or it would sit beside the monogram during the intro). Sections below the fold are static.
+- The entry reveal covers the opening screen and the chrome. Sections have their own motion, asked for by Adrian on 2026-11-29 ("more fancy: icons, per-section animations"), so icons and cards are allowed now:
+  - Shared: each section opens with `.aa-rule` drawing itself from the left and a heading painted in with the same stepped wipe; every item box holds a line icon (`src/components/Icon.astro`, one `<path pathLength="1">` each, in the theme toggle's stroke) that is drawn in via `stroke-dashoffset`.
+  - 01 offer: three bordered cards; hover sweeps an accent bar along the top. 02 change: a figure where a question is typed to an AI and the answer lists two redacted names and "Twoja firma?" (`sections.change.fig`, `aria-hidden`). 03 readiness: a checklist rail that fills with the accent step by step. 04 process: three steps joined by a line that draws to the next. 05 FAQ: native `<details name="faq">` accordion, answers always in the HTML. 06 contact: one line at the wordmark's size.
+  - Mechanics: a pre-paint inline script sets `.aa-motion` on `<html>` only when JS runs, motion is welcome and `IntersectionObserver` exists; all hiding CSS is scoped to it, so no JS or reduced motion means a complete static page. The observer adds `.is-in` to each `[data-io]` block once, and starts only after the intro has landed (`--rise-base` + 0.55s). `--i` staggers blocks in one row. All animations run once and end; nothing loops.
+  - Screenshots: a full-page shot must scroll through the page first, or below-the-fold blocks are still clipped.
 
 ## Tech and design
 

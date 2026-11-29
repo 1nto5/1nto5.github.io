@@ -1,0 +1,23 @@
+---
+// Line icons in the theme toggle's own hand: 20 x 20, 1.5 stroke, no fill.
+// Each is a single <path> with pathLength 1, so the section reveal can draw
+// it in with stroke-dashoffset (see .aa-ico in global.css).
+const ICONS = {
+  app: "M3 4.5h14v11H3z M3 7.5h14 M5.2 6h.01 M7.2 6h.01",
+  web: "M10 2.5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15z M2.5 10h15 M10 2.5c2.2 2 3.3 4.5 3.3 7.5s-1.1 5.5-3.3 7.5c-2.2-2-3.3-4.5-3.3-7.5S7.8 4.5 10 2.5z",
+  agent: "M5 7.5h10v8H5z M10 7.5V4.5 M10 4.2h.01 M8 11v1.2 M12 11v1.2 M3 10.5v2 M17 10.5v2",
+  ask: "M3.5 4.5h13v9h-7l-3.5 3v-3h-2.5z M7 8h6 M7 10.5h3.5",
+  doc: "M5.5 3h6l3 3v11h-9z M11.5 3v3h3 M7.5 10h5 M7.5 13h5",
+  layout: "M3 4h14v12H3z M3 8h14 M8 8v8",
+  access: "M5 9h10v8H5z M7 9V6.5a3 3 0 0 1 5.8-1 M10 12.2v1.8",
+  lines: "M4 5h12 M4 10h12 M4 15h7",
+  eye: "M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z M10 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z",
+  bolt: "M11 2.5L4.5 11.5h5l-1 6l7-9.5h-5z",
+  nodes: "M10 3.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3z M4.5 13.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3z M15.5 13.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3z M10 6.5v3 M10 9.5l-4.3 4.2 M10 9.5l4.3 4.2",
+  search: "M8.5 3a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11z M12.5 12.5L17 17",
+  code: "M7 6L3 10l4 4 M13 6l4 4-4 4 M11.5 4l-3 12",
+  chart: "M3 17h14 M5.5 14v-3 M10 14V6 M14.5 14V9",
+};
+const { name } = Astro.props;
+---
+<svg viewBox="0 0 20 20" class="aa-ico h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d={ICONS[name]} /></svg>

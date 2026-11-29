@@ -40,7 +40,11 @@
           "Strony powstały dla ludzi i dla Google",
           "Większość nie mówi agentom AI, czy mogą wejść, co wolno im zrobić z treścią i jak mogą coś załatwić."
         ]
-      ]
+      ],
+      "fig": {
+        "q": "kogo polecasz w mojej branży?",
+        "you": "Twoja firma?"
+      }
     },
     "scope": {
       "title": "Gotowość na agentów AI: co sprawdzam i wdrażam",
