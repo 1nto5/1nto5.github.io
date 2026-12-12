@@ -9,6 +9,31 @@ const otherLabel = otherLocale === "en" ? "EN" : "PL";
 const privacyHref = locale === "en" ? "/en/privacy/" : "/prywatnosc/";
 const tel = t.phone.replace(/\s/g, "");
 const railClass = "aa-rev text-[0.6875rem] uppercase tracking-[0.18em] text-ink-3";
+
+// Status line timing, in seconds: the question is typed a character per
+// Q_STEP, then after a short pause the answer phrase by phrase, a character
+// per A_STEP. Each typed run carries its own length (--n, also the number of
+// steps), duration (--t) and delay (--d); the pair carries the moment the
+// answer starts (--ad) and ends (--ae) for its cursors.
+const Q_STEP = 0.028;
+const PAUSE = 0.15;
+const A_STEP = 0.016;
+const r3 = (n: number) => Math.round(n * 1000) / 1000;
+const qa = t.scope.map((s: { key: string; question: string; phrases: string[] }) => {
+  const q = { text: s.question, n: s.question.length, t: r3(s.question.length * Q_STEP), d: 0 };
+  let at = q.t + PAUSE;
+  const ad = r3(at);
+  const runs = s.phrases.map((ph, i) => {
+    const text = ph + (i < s.phrases.length - 1 ? " ·" : "");
+    const run = { text, n: text.length, t: r3(text.length * A_STEP), d: r3(at) };
+    // The space after the separator takes one step too.
+    at += text.length * A_STEP + A_STEP;
+    return run;
+  });
+  const last = runs[runs.length - 1];
+  return { key: s.key, q, runs, ad, ae: r3(last.d + last.t) };
+});
+const run = (r: { n: number; t: number; d: number }) => `--n:${r.n};--t:${r.t}s;--d:${r.d}s`;
 ---
 
 <!-- Terminal register: everything is mono, the status line at the bottom
@@ -130,23 +155,30 @@ const railClass = "aa-rev text-[0.6875rem] uppercase tracking-[0.18em] text-ink-
     </main>
 
     <footer class="flex flex-col items-start gap-4">
-      <!-- Status line (picked by Adrian 2026-12-12): a quiet shell prompt
-           above the privacy link. Every area's line is server-rendered as
-           real text, so crawlers, no-JS and reduced-motion visitors read all
-           three, one under another (static mode). Live mode (data-live)
-           stacks the lines in one grid cell, so the footer keeps the height
-           of the tallest one and nothing above it moves: the idle prompt
-           shows until a word of the services line names an area
-           (data-area on #aa-status), then that area's line is typed in.
-           Phrases stay whole when a line wraps on a phone: each one is
-           nowrap and carries its own separator. Styles under .aa-status in
-           global.css. -->
+      <!-- Status line (Adrian picked "variant F - question to the agent" on
+           2026-12-12, replacing the B path prompt): a quiet "> " above the
+           privacy link. A word of the services line asks its question there
+           (line 1, ink) and the answer is typed under it (line 2, indented,
+           ink-2), the beam cursor following the text. Every pair is
+           server-rendered as real text, so crawlers, no-JS and
+           reduced-motion visitors read all three as a short transcript
+           (static mode). Live mode (data-live) stacks the idle prompt and
+           the pairs in one grid cell, top-aligned, so the footer keeps the
+           height of the tallest pair and nothing above it moves; data-area
+           on #aa-status names the pair shown. The question and each answer
+           phrase are runs (.aa-run) that never break inside, so an answer
+           that wraps on a phone wraps between phrases, each run carrying its
+           own separator and a cursor that follows it while it is typed.
+           Styles under .aa-status in global.css. -->
       <div id="aa-status" class="aa-status text-[0.875rem] leading-[1.6] text-ink-3 max-[359px]:text-[0.8125rem]">
-        <p class="aa-status-idle" aria-hidden="true"><span class="aa-nw">{t.status_root} $</span><span class="aa-cursor" aria-hidden="true"></span></p>
-        {t.scope.map((s) => (
-          <p class="aa-status-line" id={`aa-status-${s.key}`} data-line={s.key}><span class="aa-nw">{t.status_root}<span class="text-accent">/{s.word.toLowerCase()}</span> $</span> <span class="aa-type" id={`aa-status-${s.key}-text`}>{s.phrases.map((ph, i) => (
-            <Fragment>{i > 0 && " "}<span class="aa-nw">{ph}{i < s.phrases.length - 1 && " ·"}</span></Fragment>
-          ))}</span><span class="aa-cursor" aria-hidden="true"></span></p>
+        <p class="aa-status-idle" aria-hidden="true"><span class="aa-nw">&gt; <span class="aa-cursor"></span></span></p>
+        {qa.map((s) => (
+          <div class="aa-qa" id={`aa-status-${s.key}`} data-line={s.key} style={`--ad:${s.ad}s;--ae:${s.ae}s`}>
+            <p class="aa-q"><span class="aa-nw"><span aria-hidden="true">&gt;</span> <span class="aa-run text-ink" style={run(s.q)}><span class="aa-t">{s.q.text}</span><span class="aa-cursor" aria-hidden="true"></span></span></span></p>
+            <p class="aa-a text-ink-2" id={`aa-status-${s.key}-text`}>{s.runs.map((r, i) => (
+              <Fragment>{i > 0 && " "}<span class="aa-run" style={run(r)}><span class="aa-t">{r.text}</span><span class="aa-cursor" aria-hidden="true"></span></span></Fragment>
+            ))}</p>
+          </div>
         ))}
       </div>
 

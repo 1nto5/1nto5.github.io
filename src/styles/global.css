@@ -224,19 +224,21 @@ button {
   animation-delay: 0.22s;
 }
 
-/* Status line (Home.astro footer, picked by Adrian 2026-12-12): a quiet
-   shell prompt above the privacy link. Static by default - no JS or reduced
-   motion - it lists every area, one prompt line under another, with the
-   idle prompt left out. Live mode (:root[data-live]) stacks the idle prompt
-   and the three area lines in one grid cell: all keep their box, so the cell
-   is as tall as the longest line (two or three rows once a phone wraps it)
-   and nothing above it ever moves. Only one is visible: the idle prompt, or
-   the area named by #aa-status[data-area], whose phrases are typed in with
-   the page's own stepped wipe. Lines sit on the cell's bottom edge, so the
-   prompt stays next to the privacy link. */
-.aa-nw {
-  /* A phrase (and the prompt) never breaks inside: a long line wraps between
-     phrases, and each separator stays with the phrase before it. */
+/* Status line (Home.astro footer, variant F picked by Adrian 2026-12-12): a
+   quiet "> " above the privacy link, where a word of the services line asks
+   its question and the answer is typed under it. Static by default - no JS
+   or reduced motion - it is a short transcript of all three pairs, the idle
+   prompt left out. Live mode (:root[data-live]) stacks the idle prompt and
+   the three pairs in one grid cell: all keep their box, so the cell is as
+   tall as the tallest pair (the answer wraps to two or three rows on a
+   phone) and nothing above it ever moves. Everything sits on the cell's top
+   edge, so the ">" never moves either. Only one is visible: the idle prompt,
+   or the pair named by #aa-status[data-area]. */
+.aa-nw,
+.aa-run {
+  /* A run never breaks inside: an answer wraps between phrases, each
+     separator stays with the phrase before it, and a cursor stays with the
+     text it follows. */
   white-space: nowrap;
 }
 
@@ -244,25 +246,38 @@ button {
   margin-left: 0.375em;
 }
 
-/* Static: no idle prompt, and the cursor only at the end of the last line. */
+/* The answer reads as a reply: indented two cells, wrapped rows included. */
+.aa-a {
+  padding-left: 2ch;
+}
+
+/* The idle beam is muted; the beam that types is the accent one. */
+.aa-status-idle .aa-cursor {
+  background: var(--color-ink-3);
+}
+
+/* Static: no idle prompt, a little air between pairs, and one cursor, at
+   the end of the last answer. */
 .aa-status-idle,
-.aa-status-line:not(:last-child) .aa-cursor {
+.aa-q .aa-cursor,
+.aa-run:not(:last-child) .aa-cursor,
+.aa-qa:not(:last-child) .aa-a .aa-cursor {
   display: none;
+}
+
+:root:not([data-live]) .aa-qa + .aa-qa {
+  margin-top: 0.25rem;
 }
 
 :root[data-live] .aa-status {
   display: grid;
 }
 
-:root[data-live] .aa-status > p {
+:root[data-live] .aa-status > * {
   display: block;
   grid-area: 1 / 1;
-  align-self: end;
+  align-self: start;
   visibility: hidden;
-}
-
-:root[data-live] .aa-status-line .aa-cursor {
-  display: inline-block;
 }
 
 /* Same :root[data-live] prefix as the rule above, or it would not win. */
@@ -273,18 +288,108 @@ button {
   visibility: visible;
 }
 
-/* Typed in: the prompt is there at once, the phrases appear left to right
-   in steps, the way a line of output lands. The animation applies only
-   while its selector matches, so every change of area starts it over. */
-.aa-status[data-area="apps"] [data-line="apps"] .aa-type,
-.aa-status[data-area="ai"] [data-line="ai"] .aa-type,
-.aa-status[data-area="web"] [data-line="web"] .aa-type {
-  animation: aa-paint 0.5s steps(36, end) backwards;
+/* Typed in. Every run (the question, then each phrase of the answer) holds
+   the width of its finished text from the start (min-width in character
+   cells), so a line wraps where it will end up and nothing reflows while it
+   types. Inside it, the text box (.aa-t) grows a cell per step and the run's
+   cursor sits right after it; the cursor's negative right margin cancels
+   its own width, so it never widens the run. --n, --t and --d come from
+   Home.astro. The text box rests at its natural width; the animation only
+   holds it narrower while it runs (fill "backwards", as with aa-paint). An
+   animation applies only while its selector matches, so every change of
+   area starts it over. */
+@keyframes aa-type {
+  from {
+    max-width: 0;
+  }
+  to {
+    max-width: calc(var(--n) * 1ch);
+  }
+}
+
+@keyframes aa-on {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes aa-gone {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes aa-wait {
+  from,
+  to {
+    opacity: 0;
+  }
+}
+
+:root[data-live] .aa-run {
+  display: inline-block;
+  min-width: calc(var(--n) * 1ch);
+  vertical-align: top;
+}
+
+:root[data-live] .aa-t {
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+}
+
+/* One beam at a time, and never ahead of the text: the cursors are there
+   but clear (and not blinking) until their area is shown. */
+:root[data-live] .aa-qa .aa-cursor {
+  display: inline-block;
+  margin-right: -0.505em;
+  opacity: 0;
+  animation: none;
+}
+
+:root[data-live] .aa-status[data-area="apps"] [data-line="apps"] .aa-t,
+:root[data-live] .aa-status[data-area="ai"] [data-line="ai"] .aa-t,
+:root[data-live] .aa-status[data-area="web"] [data-line="web"] .aa-t {
+  animation: aa-type var(--t) steps(var(--n), end) var(--d) backwards;
+}
+
+/* The question's beam follows the question and goes when the answer
+   starts. */
+:root[data-live] .aa-status[data-area="apps"] [data-line="apps"] .aa-q .aa-cursor,
+:root[data-live] .aa-status[data-area="ai"] [data-line="ai"] .aa-q .aa-cursor,
+:root[data-live] .aa-status[data-area="web"] [data-line="web"] .aa-q .aa-cursor {
+  opacity: 1;
+  animation: aa-gone 0s var(--ad) forwards;
+}
+
+/* Each answer phrase shows its beam only while it is typed... */
+:root[data-live] .aa-status[data-area="apps"] [data-line="apps"] .aa-a .aa-cursor,
+:root[data-live] .aa-status[data-area="ai"] [data-line="ai"] .aa-a .aa-cursor,
+:root[data-live] .aa-status[data-area="web"] [data-line="web"] .aa-a .aa-cursor {
+  animation: aa-on calc(var(--t) + 0.02s) linear var(--d);
+}
+
+/* ...except the last, whose beam stays once it starts and blinks a few
+   times when the answer is done. The base rule above has no animation, so
+   the blink starts fresh every time the area is shown. */
+:root[data-live] .aa-status[data-area="apps"] [data-line="apps"] .aa-a .aa-run:last-child .aa-cursor,
+:root[data-live] .aa-status[data-area="ai"] [data-line="ai"] .aa-a .aa-run:last-child .aa-cursor,
+:root[data-live] .aa-status[data-area="web"] [data-line="web"] .aa-a .aa-run:last-child .aa-cursor {
+  opacity: 1;
+  animation:
+    aa-blink 1.06s steps(1, end) var(--ae) 4,
+    aa-wait 0s var(--d) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aa-status .aa-type {
+  .aa-status .aa-t,
+  .aa-status .aa-cursor {
     animation: none !important;
+  }
+
+  .aa-q .aa-cursor {
+    display: none !important;
   }
 }
 

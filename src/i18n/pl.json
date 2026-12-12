@@ -4,6 +4,7 @@
     {
       "key": "apps",
       "word": "aplikacje",
+      "question": "jakie aplikacje?",
       "phrases": [
         "aplikacje webowe",
         "narzędzia wewnętrzne",
@@ -13,6 +14,7 @@
     {
       "key": "ai",
       "word": "AI",
+      "question": "co robisz z AI?",
       "phrases": [
         "automatyzacje",
         "asystenci AI",
@@ -22,13 +24,13 @@
     {
       "key": "web",
       "word": "www",
+      "question": "a strony?",
       "phrases": [
         "strony firmowe",
         "landing page"
       ]
     }
   ],
-  "status_root": "~/oferta",
   "email_addr": "czesc@adrianantosiak.pl",
   "phone": "+48 503 751 676",
   "theme_l": "Zmień motyw",
