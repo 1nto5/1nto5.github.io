@@ -163,12 +163,14 @@ button {
   outline-color: var(--color-ink);
 }
 
-/* Entry reveal: every element paints itself in from the left, in steps, the
-   way a terminal fills a screen - the same clip-path idea the hover
-   highlight uses, so the page has one motion language instead of two. The
-   right edge overshoots slightly so nothing clips its own last pixel.
-   Delays are inline per element and all offset by --rise-base, which the
-   intro sets before first paint so the copy waits for the monogram.
+/* Paint-in: an element paints itself in from the left, in steps, the way a
+   terminal fills a screen - the same clip-path idea the hover highlight
+   uses, so the page has one motion language instead of two. The right edge
+   overshoots slightly so nothing clips its own last pixel. The home page
+   loads static (no entry reveal since 2026-12-12); this runs on the end
+   card's lines (.aa-rise), on the home copy when it comes back from the card
+   (.aa-again under #aa-home.is-back) and on the 404. Delays are inline per
+   element.
    Fill mode is "backwards", not "both", and that is load-bearing: it holds
    the clipped from-state through the delay so nothing flashes in early, but
    leaves no clip behind afterwards. With "both" a stepped animation rests on
@@ -183,12 +185,281 @@ button {
   }
 }
 
-.aa-rise {
+.aa-rise,
+#aa-home.is-back .aa-again {
   animation: aa-paint 0.32s steps(14, end) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aa-rise {
+  .aa-rise,
+  #aa-home.is-back .aa-again {
+    animation: none;
+  }
+}
+
+/* The A.A cue, the only thing that moves on load. The wordmark is the
+   monogram written out, so for a beat the two A's take the accent the dot
+   already wears - the name reads as A.A - then settle back to ink in a few
+   terminal steps. In place, once, under a second; the text is readable from
+   the first frame. Gated on data-motion (set pre-paint in Home.astro only
+   with JS and without prefers-reduced-motion), so no-JS and reduced motion
+   get the static name. Replays when the copy returns from the end card, since the
+   block comes back from display: none. */
+@keyframes aa-mark {
+  0%,
+  35% {
+    color: var(--color-accent);
+  }
+  100% {
+    color: var(--color-ink);
+  }
+}
+
+:root[data-motion] [data-glyph="a1"],
+:root[data-motion] [data-glyph="a2"] {
+  animation: aa-mark 0.9s steps(5, end) 0.1s backwards;
+}
+
+:root[data-motion] [data-glyph="a2"] {
+  animation-delay: 0.22s;
+}
+
+/* Status line (Home.astro, under the phone number in main; variant F picked
+   by Adrian 2026-12-12, one line since the same day): a quiet "> " under the
+   contact links, where a word of the services line types its phrases.
+   Static by default - no JS - it lists all three lines, the idle prompt left
+   out. With JS (:root[data-live]) the idle prompt and the three lines stack
+   in one grid cell: all keep their box, so the cell is as tall as the
+   tallest line (two or three rows once a phone wraps it) and the centred
+   column never changes height, so nothing moves. Everything sits on the
+   cell's top edge, so the ">" never moves either. Only one is visible: the
+   idle prompt, or the line named by #aa-status[data-area]. */
+.aa-nw,
+.aa-run {
+  /* A run never breaks inside: a line wraps between phrases, each separator
+     stays with the phrase before it, and a cursor stays with the text it
+     follows. */
+  white-space: nowrap;
+}
+
+.aa-status .aa-cursor {
+  margin-left: 0.375em;
+}
+
+/* Wrapped rows hang under the phrases, not under the ">". */
+.aa-line {
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+/* The end card takes the copy's place and the status line goes quiet, but
+   keeps its box, so the column stays centred on the same height and the
+   card lands exactly where the copy was. */
+#aa-end:not([hidden]) + .aa-status,
+#aa-end:not([hidden]) + .aa-status * {
+  visibility: hidden !important;
+}
+
+/* The idle beam is muted; the beam that types is the accent one. */
+.aa-status-idle .aa-cursor {
+  background: var(--color-ink-3);
+}
+
+/* Static: no idle prompt, and one cursor, at the end of the last line. */
+.aa-status-idle,
+.aa-run:not(:last-child) .aa-cursor,
+.aa-line:not(:last-child) .aa-cursor {
+  display: none;
+}
+
+:root[data-live] .aa-status {
+  display: grid;
+}
+
+:root[data-live] .aa-status > * {
+  display: block;
+  grid-area: 1 / 1;
+  align-self: start;
+  visibility: hidden;
+}
+
+/* Same :root[data-live] prefix as the rule above, or it would not win. */
+:root[data-live] .aa-status:not([data-area]) .aa-status-idle,
+:root[data-live] .aa-status[data-area="apps"] [data-line="apps"],
+:root[data-live] .aa-status[data-area="ai"] [data-line="ai"],
+:root[data-live] .aa-status[data-area="web"] [data-line="web"] {
+  visibility: visible;
+}
+
+/* Typed in by the script (Home.astro), a character at a time with a human,
+   uneven rhythm. Every run (each phrase of a line) holds the width of its
+   finished text from the start (min-width in character cells), so a line
+   wraps where it will end up and nothing reflows while it types or is
+   erased. Inside it, the text box (.aa-t) is opened a cell at a time with
+   an inline max-width, and the run's cursor sits right after it; the
+   cursor's negative right margin cancels its own width, so it never widens
+   the run. */
+:root[data-live] .aa-run {
+  display: inline-block;
+  min-width: calc(var(--n) * 1ch);
+  vertical-align: top;
+  text-indent: 0;
+}
+
+:root[data-live] .aa-t {
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+}
+
+/* One beam at a time, and never ahead of the text: the script puts
+   .is-cur on the one cursor that shows (the idle one, or the run being
+   typed or erased). It is solid while it types or erases and blinks
+   (.is-blink, the finite aa-blink) only while it waits: idle, or holding a
+   finished line. */
+:root[data-live] .aa-status .aa-cursor {
+  display: inline-block;
+  opacity: 0;
+  animation: none;
+}
+
+:root[data-live] .aa-line .aa-cursor {
+  margin-right: -0.505em;
+}
+
+:root[data-live] .aa-status .aa-cursor.is-cur {
+  opacity: 1;
+}
+
+:root[data-live] .aa-status .aa-cursor.is-cur.is-blink {
+  animation: aa-blink 1.06s steps(1, end) 4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aa-status .aa-cursor {
+    animation: none !important;
+  }
+}
+
+/* The words themselves, once the script has made them toggles (with JS,
+   motion or not): ink on a solid accent underline and a pointer say there
+   is something behind them. inline-block makes the target the full line
+   height (30px at 19px); on touch an invisible ::after stretches it to
+   46px without touching the layout. Their own .aa-rev sweep (::before) is
+   off: one shared block marks the active word instead (.aa-glide below). */
+:root[data-live] .aa-word {
+  display: inline-block;
+  z-index: 1;
+  color: var(--color-ink);
+  text-decoration: underline 1.5px rgb(var(--rgb-accent) / 0.6);
+  text-underline-offset: 6px;
+  cursor: pointer;
+}
+
+:root[data-live] .aa-rev.aa-word::before {
+  content: none;
+}
+
+:root[data-live] .aa-word.is-on {
+  color: var(--color-bg);
+  text-decoration-color: transparent;
+}
+
+:root[data-live] .aa-word:focus-visible:not(.is-on) {
+  outline: 1.5px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  :root[data-live] .aa-word::after {
+    content: "";
+    position: absolute;
+    inset: -8px -0.15em;
+  }
+}
+
+/* One travelling highlight (2026-12-12): a single accent block, created by
+   the script inside #aa-zone, sits behind the active word (hover, focus,
+   tap or auto-play; the word itself turns to the ground colour, .is-on) and
+   glides to the next one - position and width, ease-out - instead of three
+   blocks switching off and on. With nothing active it fades and shrinks
+   away where it is. It starts as a zero-width block at the left edge of the
+   line, so the first word's block grows in from there. --gx / --gy / --gw /
+   --gh are the active word's box, written by the script. Motion only: under
+   reduced motion it simply jumps. */
+:root[data-live] #aa-zone {
+  position: relative;
+}
+
+.aa-glide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--gw, 0);
+  height: var(--gh, 0);
+  translate: var(--gx, 0) var(--gy, 0);
+  scale: 0.85;
+  opacity: 0;
+  background: var(--color-accent);
+  pointer-events: none;
+}
+
+.aa-glide.is-on {
+  scale: 1;
+  opacity: 1;
+}
+
+:root[data-motion] .aa-glide {
+  transition:
+    translate 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+    width 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+    scale 0.2s ease-out,
+    opacity 0.2s ease-out;
+}
+
+:root[data-motion] .aa-word {
+  transition: color 0.2s ease-out, text-decoration-color 0.2s ease-out;
+}
+
+/* A word turns to the ground colour only once the block is mostly under
+   it, so no letter goes pale over bare ground while the block travels; it
+   turns back at once as the block leaves. */
+:root[data-motion] .aa-word.is-on {
+  transition-delay: 0.14s;
+}
+
+/* The close of the auto-play: the three underlines brighten once together
+   (#aa-zone.is-flash, removed by the script when it ends), a last "you can
+   touch these", then rest. */
+@keyframes aa-flash {
+  50% {
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2.5px;
+  }
+}
+
+:root[data-motion] #aa-zone.is-flash .aa-word {
+  animation: aa-flash 1s ease-in-out;
+}
+
+/* The end card opens like the iris old cartoons closed on, in reverse: a
+   circle growing out of the copy's own box. Restarts every time the card is
+   shown, since display: none between showings resets it. */
+@keyframes aa-iris {
+  from {
+    clip-path: circle(0 at 30% 50%);
+  }
+  to {
+    clip-path: circle(120% at 30% 50%);
+  }
+}
+
+.aa-iris {
+  animation: aa-iris 0.45s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aa-iris {
     animation: none;
   }
 }
@@ -284,19 +555,6 @@ button {
   }
 }
 
-/* The entry intro paints over everything for its ~1.6s, then removes itself. */
-#aa-intro {
-  position: fixed;
-  inset: 0;
-  /* A canvas is a replaced element: with width auto it takes its attribute
-     size as its CSS size and inset: 0 cannot stretch it, so the drawing
-     lands at DPR scale in the corner. The explicit size is load-bearing. */
-  width: 100%;
-  height: 100%;
-  z-index: 50;
-  pointer-events: none;
-}
-
 /* The terminal underneath the page: a canvas painted with faint punctuation
    in 9.6 x 24 JetBrains Mono character cells, shown only through a soft
    circle that the pointer drags around. The layer is inert - no hit
@@ -306,8 +564,9 @@ button {
 .aa-grid {
   position: fixed;
   inset: 0;
-  /* A canvas is a replaced element: the explicit size is load-bearing,
-     see #aa-intro. */
+  /* A canvas is a replaced element: with width auto it takes its attribute
+     size as its CSS size and inset: 0 cannot stretch it, so the drawing
+     lands at DPR scale in the corner. The explicit size is load-bearing. */
   width: 100%;
   height: 100%;
   z-index: 0;
@@ -326,8 +585,8 @@ button {
   }
 }
 
-/* The one terminal signal that carries the register: a thin beam cursor
-   standing at the end of the services line. The Ghostty config runs
+/* The terminal signal that carries the register: a thin beam cursor
+   standing at the end of the status line's prompt. The Ghostty config runs
    cursor-style-blink = true, so it blinks - four times, about 4.2s, then
    rests solid: blinking that runs past five seconds would need a pause
    control. The animation has no fill mode, so once it ends the cursor is
@@ -442,255 +701,4 @@ button {
 
 .doc .meta a:hover {
   color: var(--color-ink);
-}
-
-/* ---- Section motion -------------------------------------------------
-   Everything below only hides or moves things under .aa-motion, which a
-   pre-paint script in Home.astro sets when JS runs, motion is welcome and
-   IntersectionObserver exists. Without it the page is plain and complete.
-   The observer adds .is-in to each [data-io] block the first time it is
-   seen; --i staggers blocks that arrive together. */
-
-/* The rule that opens a section draws itself from the left. */
-.aa-rule {
-  height: 1px;
-  margin-bottom: 3.5rem;
-  background: var(--color-line);
-  transform-origin: left;
-}
-
-@media (min-width: 48rem) {
-  .aa-rule {
-    margin-bottom: 5rem;
-  }
-}
-
-.aa-motion .aa-rule {
-  transform: scaleX(0);
-  transition: transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-.aa-motion .aa-rule.is-in {
-  transform: none;
-}
-
-/* Blocks paint in with the same stepped wipe as the entry reveal. Fill
-   mode stays "backwards" for the reason given at .aa-rise. */
-.aa-motion [data-reveal] {
-  clip-path: inset(0 100% 0 0);
-}
-
-.aa-motion [data-reveal].is-in {
-  clip-path: none;
-  animation: aa-paint 0.4s steps(14, end) backwards;
-  animation-delay: calc(var(--i, 0) * 110ms);
-}
-
-/* Icons sit in a cell-like box and are drawn, not shown: each is one path
-   of length 1, so one dash offset draws the whole glyph. */
-.aa-box {
-  display: flex;
-  width: 2.5rem;
-  height: 2.5rem;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--color-line);
-  background: var(--color-bg);
-  color: var(--color-accent);
-}
-
-@keyframes aa-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.aa-motion [data-io] .aa-ico path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-
-.aa-motion .is-in .aa-ico path {
-  animation: aa-draw 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
-  animation-delay: calc(var(--i, 0) * 110ms + 0.25s);
-}
-
-/* 01: an offer card answers the pointer with an accent bar swept along its
-   top edge, and its icon box takes the accent. */
-.aa-card::before {
-  content: "";
-  position: absolute;
-  inset: -1px -1px auto -1px;
-  height: 2px;
-  background: var(--color-accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-.aa-card .aa-box {
-  transition: border-color 220ms ease-out;
-}
-
-@media (hover: hover) {
-  .aa-card:hover::before {
-    transform: scaleX(1);
-  }
-  .aa-card:hover .aa-box {
-    border-color: var(--color-accent);
-  }
-}
-
-/* 02: a question typed to an AI, then its answer line by line. The typed
-   line grows one character cell at a time; --n is its length. */
-.aa-bar {
-  display: inline-block;
-  height: 0.7em;
-  max-width: 100%;
-  background: var(--color-line);
-  vertical-align: baseline;
-}
-
-.aa-type {
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-@keyframes aa-type {
-  from {
-    width: 0;
-  }
-  to {
-    width: calc(var(--n) * 1ch);
-  }
-}
-
-@keyframes aa-on {
-  to {
-    opacity: 1;
-  }
-}
-
-.aa-motion .aa-fig [data-row] {
-  opacity: 0;
-}
-
-.aa-motion .aa-fig:not(.is-in) .aa-type {
-  width: 0;
-}
-
-.aa-motion .aa-fig.is-in .aa-type {
-  animation: aa-type 1.1s steps(28, end) 0.3s backwards;
-}
-
-.aa-motion .aa-fig.is-in [data-row] {
-  animation: aa-on 0.01s linear forwards;
-  animation-delay: calc(1.7s + var(--i, 0) * 0.4s);
-}
-
-/* 03: the checklist rail. A line runs from each box down to the next and
-   fills with the accent once the step is in view; the box lights with it. */
-.aa-step:not(:last-child)::before,
-.aa-step:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: calc(1.25rem - 0.5px);
-  top: 2.5rem;
-  bottom: 0;
-  width: 1px;
-  background: var(--color-line);
-}
-
-.aa-step:not(:last-child)::after {
-  background: var(--color-accent);
-  transform-origin: top;
-}
-
-@keyframes aa-fill-y {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-@keyframes aa-fill-x {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes aa-lit {
-  from {
-    border-color: var(--color-line);
-  }
-}
-
-.aa-lit {
-  border-color: var(--color-accent);
-}
-
-.aa-motion .aa-step.is-in::after {
-  animation: aa-fill-y 0.7s ease-out 0.5s backwards;
-}
-
-.aa-motion .aa-step.is-in .aa-lit {
-  animation: aa-lit 0.4s ease-out 0.4s backwards;
-}
-
-/* 04: the line between two steps draws toward the next one. */
-.aa-conn {
-  height: 1px;
-  flex: 1;
-  background:
-    linear-gradient(var(--color-accent), var(--color-accent)) left / 100% 100% no-repeat,
-    var(--color-line);
-}
-
-@keyframes aa-conn {
-  from {
-    background-size: 0 100%, auto;
-  }
-}
-
-.aa-motion .is-in .aa-conn {
-  animation: aa-conn 0.7s ease-out backwards;
-  animation-delay: calc(var(--i, 0) * 110ms + 0.6s);
-}
-
-/* 05: the accordion. The marker is a plus that becomes a minus; where the
-   browser can interpolate to auto height, the answer slides open. */
-.aa-mark::before {
-  content: "+";
-}
-
-.aa-faq[open] .aa-mark::before {
-  content: "-";
-}
-
-.aa-faq summary {
-  transition: color 160ms ease-out;
-}
-
-@media (hover: hover) {
-  .aa-faq summary:hover {
-    color: var(--color-accent);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .aa-faq {
-    interpolate-size: allow-keywords;
-  }
-
-  .aa-faq::details-content {
-    block-size: 0;
-    overflow: clip;
-    transition:
-      block-size 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
-      content-visibility 0.3s allow-discrete;
-  }
-
-  .aa-faq[open]::details-content {
-    block-size: auto;
-  }
 }
