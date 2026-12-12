@@ -201,9 +201,9 @@ button {
    monogram written out, so for a beat the two A's take the accent the dot
    already wears - the name reads as A.A - then settle back to ink in a few
    terminal steps. In place, once, under a second; the text is readable from
-   the first frame. Gated on data-live (set pre-paint in Home.astro only with
-   JS and without prefers-reduced-motion), so no-JS and reduced motion get the
-   static name. Replays when the copy returns from the end card, since the
+   the first frame. Gated on data-motion (set pre-paint in Home.astro only
+   with JS and without prefers-reduced-motion), so no-JS and reduced motion
+   get the static name. Replays when the copy returns from the end card, since the
    block comes back from display: none. */
 @keyframes aa-mark {
   0%,
@@ -215,30 +215,30 @@ button {
   }
 }
 
-:root[data-live] [data-glyph="a1"],
-:root[data-live] [data-glyph="a2"] {
+:root[data-motion] [data-glyph="a1"],
+:root[data-motion] [data-glyph="a2"] {
   animation: aa-mark 0.9s steps(5, end) 0.1s backwards;
 }
 
-:root[data-live] [data-glyph="a2"] {
+:root[data-motion] [data-glyph="a2"] {
   animation-delay: 0.22s;
 }
 
-/* Status line (Home.astro footer, variant F picked by Adrian 2026-12-12): a
-   quiet "> " above the privacy link, where a word of the services line asks
-   its question and the answer is typed under it. Static by default - no JS
-   or reduced motion - it is a short transcript of all three pairs, the idle
-   prompt left out. Live mode (:root[data-live]) stacks the idle prompt and
-   the three pairs in one grid cell: all keep their box, so the cell is as
-   tall as the tallest pair (the answer wraps to two or three rows on a
-   phone) and nothing above it ever moves. Everything sits on the cell's top
-   edge, so the ">" never moves either. Only one is visible: the idle prompt,
-   or the pair named by #aa-status[data-area]. */
+/* Status line (Home.astro, under the phone number in main; variant F picked
+   by Adrian 2026-12-12, one line since the same day): a quiet "> " under the
+   contact links, where a word of the services line types its phrases.
+   Static by default - no JS - it lists all three lines, the idle prompt left
+   out. With JS (:root[data-live]) the idle prompt and the three lines stack
+   in one grid cell: all keep their box, so the cell is as tall as the
+   tallest line (two or three rows once a phone wraps it) and the centred
+   column never changes height, so nothing moves. Everything sits on the
+   cell's top edge, so the ">" never moves either. Only one is visible: the
+   idle prompt, or the line named by #aa-status[data-area]. */
 .aa-nw,
 .aa-run {
-  /* A run never breaks inside: an answer wraps between phrases, each
-     separator stays with the phrase before it, and a cursor stays with the
-     text it follows. */
+  /* A run never breaks inside: a line wraps between phrases, each separator
+     stays with the phrase before it, and a cursor stays with the text it
+     follows. */
   white-space: nowrap;
 }
 
@@ -246,9 +246,18 @@ button {
   margin-left: 0.375em;
 }
 
-/* The answer reads as a reply: indented two cells, wrapped rows included. */
-.aa-a {
+/* Wrapped rows hang under the phrases, not under the ">". */
+.aa-line {
   padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+/* The end card takes the copy's place and the status line goes quiet, but
+   keeps its box, so the column stays centred on the same height and the
+   card lands exactly where the copy was. */
+#aa-end:not([hidden]) + .aa-status,
+#aa-end:not([hidden]) + .aa-status * {
+  visibility: hidden !important;
 }
 
 /* The idle beam is muted; the beam that types is the accent one. */
@@ -256,17 +265,11 @@ button {
   background: var(--color-ink-3);
 }
 
-/* Static: no idle prompt, a little air between pairs, and one cursor, at
-   the end of the last answer. */
+/* Static: no idle prompt, and one cursor, at the end of the last line. */
 .aa-status-idle,
-.aa-q .aa-cursor,
 .aa-run:not(:last-child) .aa-cursor,
-.aa-qa:not(:last-child) .aa-a .aa-cursor {
+.aa-line:not(:last-child) .aa-cursor {
   display: none;
-}
-
-:root:not([data-live]) .aa-qa + .aa-qa {
-  margin-top: 0.25rem;
 }
 
 :root[data-live] .aa-status {
@@ -288,16 +291,16 @@ button {
   visibility: visible;
 }
 
-/* Typed in. Every run (the question, then each phrase of the answer) holds
-   the width of its finished text from the start (min-width in character
-   cells), so a line wraps where it will end up and nothing reflows while it
-   types. Inside it, the text box (.aa-t) grows a cell per step and the run's
-   cursor sits right after it; the cursor's negative right margin cancels
-   its own width, so it never widens the run. --n, --t and --d come from
-   Home.astro. The text box rests at its natural width; the animation only
-   holds it narrower while it runs (fill "backwards", as with aa-paint). An
-   animation applies only while its selector matches, so every change of
-   area starts it over. */
+/* Typed in. Every run (each phrase of a line) holds the width of its
+   finished text from the start (min-width in character cells), so a line
+   wraps where it will end up and nothing reflows while it types. Inside it,
+   the text box (.aa-t) grows a cell per step and the run's cursor sits right
+   after it; the cursor's negative right margin cancels its own width, so it
+   never widens the run. --n, --t and --d come from Home.astro. The text box
+   rests at its natural width; the animation only holds it narrower while it
+   runs (fill "backwards", as with aa-paint). An animation applies only while
+   its selector matches, so every change of area starts it over. Under
+   reduced motion the line is simply there, its cursor at the end. */
 @keyframes aa-type {
   from {
     max-width: 0;
@@ -314,12 +317,6 @@ button {
   }
 }
 
-@keyframes aa-gone {
-  to {
-    opacity: 0;
-  }
-}
-
 @keyframes aa-wait {
   from,
   to {
@@ -331,6 +328,7 @@ button {
   display: inline-block;
   min-width: calc(var(--n) * 1ch);
   vertical-align: top;
+  text-indent: 0;
 }
 
 :root[data-live] .aa-t {
@@ -341,7 +339,7 @@ button {
 
 /* One beam at a time, and never ahead of the text: the cursors are there
    but clear (and not blinking) until their area is shown. */
-:root[data-live] .aa-qa .aa-cursor {
+:root[data-live] .aa-line .aa-cursor {
   display: inline-block;
   margin-right: -0.505em;
   opacity: 0;
@@ -354,28 +352,19 @@ button {
   animation: aa-type var(--t) steps(var(--n), end) var(--d) backwards;
 }
 
-/* The question's beam follows the question and goes when the answer
-   starts. */
-:root[data-live] .aa-status[data-area="apps"] [data-line="apps"] .aa-q .aa-cursor,
-:root[data-live] .aa-status[data-area="ai"] [data-line="ai"] .aa-q .aa-cursor,
-:root[data-live] .aa-status[data-area="web"] [data-line="web"] .aa-q .aa-cursor {
-  opacity: 1;
-  animation: aa-gone 0s var(--ad) forwards;
-}
-
-/* Each answer phrase shows its beam only while it is typed... */
-:root[data-live] .aa-status[data-area="apps"] [data-line="apps"] .aa-a .aa-cursor,
-:root[data-live] .aa-status[data-area="ai"] [data-line="ai"] .aa-a .aa-cursor,
-:root[data-live] .aa-status[data-area="web"] [data-line="web"] .aa-a .aa-cursor {
+/* Each phrase shows its beam only while it is typed... */
+:root[data-live] .aa-status[data-area="apps"] [data-line="apps"] .aa-cursor,
+:root[data-live] .aa-status[data-area="ai"] [data-line="ai"] .aa-cursor,
+:root[data-live] .aa-status[data-area="web"] [data-line="web"] .aa-cursor {
   animation: aa-on calc(var(--t) + 0.02s) linear var(--d);
 }
 
 /* ...except the last, whose beam stays once it starts and blinks a few
-   times when the answer is done. The base rule above has no animation, so
+   times when the line is done. The base rule above has no animation, so
    the blink starts fresh every time the area is shown. */
-:root[data-live] .aa-status[data-area="apps"] [data-line="apps"] .aa-a .aa-run:last-child .aa-cursor,
-:root[data-live] .aa-status[data-area="ai"] [data-line="ai"] .aa-a .aa-run:last-child .aa-cursor,
-:root[data-live] .aa-status[data-area="web"] [data-line="web"] .aa-a .aa-run:last-child .aa-cursor {
+:root[data-live] .aa-status[data-area="apps"] [data-line="apps"] .aa-run:last-child .aa-cursor,
+:root[data-live] .aa-status[data-area="ai"] [data-line="ai"] .aa-run:last-child .aa-cursor,
+:root[data-live] .aa-status[data-area="web"] [data-line="web"] .aa-run:last-child .aa-cursor {
   opacity: 1;
   animation:
     aa-blink 1.06s steps(1, end) var(--ae) 4,
@@ -387,22 +376,61 @@ button {
   .aa-status .aa-cursor {
     animation: none !important;
   }
+}
 
-  .aa-q .aa-cursor {
-    display: none !important;
+/* The words themselves, once the script has made them toggles (with JS,
+   motion or not): ink on a solid accent underline and a pointer say there
+   is something behind them, the inverse-video sweep (.aa-rev) answers a
+   pointer, and the active word keeps its highlight while the status line
+   shows its area. inline-block makes the target the full line height
+   (30px at 19px); on touch an invisible ::after stretches it to 46px
+   without touching the layout (::before is the .aa-rev overlay). */
+:root[data-live] .aa-word {
+  display: inline-block;
+  color: var(--color-ink);
+  text-decoration: underline 1.5px rgb(var(--rgb-accent) / 0.6);
+  text-underline-offset: 6px;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  :root[data-live] .aa-word::after {
+    content: "";
+    position: absolute;
+    inset: -8px -0.15em;
   }
 }
 
-/* The words themselves, once the script has made them toggles: a dotted
-   underline says there is something behind them, the inverse-video sweep
-   (.aa-rev) answers a pointer, and the active word keeps its highlight
-   while the status line shows its area. inline-block makes the target the
-   full line height (24px at 15px), not the ~20px glyph box. */
-:root[data-live] .aa-word {
-  display: inline-block;
-  text-decoration: underline dotted var(--color-line-2);
-  text-underline-offset: 5px;
-  cursor: default;
+/* The invitation: once the A.A cue has settled (1.4 s), the three words
+   pulse one after another - a small swell into the accent, 0.6 s each -
+   and the sequence comes back every 6 s, three times in all (about 20 s),
+   then rests. The script removes data-hint for good the first time a word
+   is hovered, focused or tapped, when the end card opens and when the last
+   round ends, so it never replays. Motion only (data-motion); under reduced
+   motion the words are just styled as above. */
+@keyframes aa-hint {
+  0%,
+  10%,
+  100% {
+    transform: none;
+    color: var(--color-ink);
+    text-decoration-color: rgb(var(--rgb-accent) / 0.6);
+  }
+  5% {
+    transform: scale(1.06);
+    color: var(--color-accent);
+    text-decoration-color: var(--color-accent);
+  }
+}
+
+:root[data-live][data-motion] #aa-zone[data-hint] .aa-word {
+  animation: aa-hint 6s ease-in-out calc(1.4s + var(--i) * 0.6s) 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #aa-zone .aa-word {
+    animation: none !important;
+  }
 }
 
 /* Doubled class: outranks .aa-rev[data-label]::before, declared later. */

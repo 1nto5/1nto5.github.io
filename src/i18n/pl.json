@@ -4,7 +4,6 @@
     {
       "key": "apps",
       "word": "aplikacje",
-      "question": "jakie aplikacje?",
       "phrases": [
         "aplikacje webowe",
         "narzędzia wewnętrzne",
@@ -14,7 +13,6 @@
     {
       "key": "ai",
       "word": "AI",
-      "question": "co robisz z AI?",
       "phrases": [
         "automatyzacje",
         "asystenci AI",
@@ -24,7 +22,6 @@
     {
       "key": "web",
       "word": "www",
-      "question": "a strony?",
       "phrases": [
         "strony firmowe",
         "landing page"
