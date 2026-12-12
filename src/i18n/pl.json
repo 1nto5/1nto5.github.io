@@ -1,6 +1,33 @@
 {
   "langName": "Polski",
-  "lead": "aplikacje / AI / www",
+  "scope": [
+    {
+      "key": "apps",
+      "word": "aplikacje",
+      "lines": [
+        "narzędzia wewnętrzne zamiast Excela",
+        "panele, rezerwacje, portale",
+        "kod należy do Ciebie"
+      ]
+    },
+    {
+      "key": "ai",
+      "word": "AI",
+      "lines": [
+        "automatyzacja faktur i maili",
+        "asystent na dokumentach firmy",
+        "szkolenie zespołu z AI"
+      ]
+    },
+    {
+      "key": "web",
+      "word": "www",
+      "lines": [
+        "szybkie strony firmowe",
+        "teksty zmieniasz samodzielnie"
+      ]
+    }
+  ],
   "email_addr": "czesc@adrianantosiak.pl",
   "phone": "+48 503 751 676",
   "theme_l": "Zmień motyw",

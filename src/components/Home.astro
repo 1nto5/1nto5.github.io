@@ -64,14 +64,43 @@ const railClass = "aa-rev text-[0.6875rem] uppercase tracking-[0.18em] text-ink-
           style="animation-delay: 0.16s"
         ><span data-glyph="a1">A</span>drian<span data-glyph="dot" class="text-accent">.</span><span data-glyph="a2">A</span>ntosiak</h1>
 
-        <p
-          class="aa-again mt-4 text-[0.9375rem] leading-[1.6] text-ink-2 md:text-[1rem]"
-          style="animation-delay: 0.28s"
-        >
-          {t.lead}<span class="aa-cursor ml-1.5" aria-hidden="true"></span>
-        </p>
+        <!-- Scope: each word of the services line has two or three short
+             lines behind it, server-rendered as plain lists below (readable
+             with no JS, for crawlers and screen readers). Static mode (no JS
+             or reduced motion): every list shows, under its own label.
+             Live mode (data-live): the words become toggles, the lists
+             stack in one grid cell so the space is reserved and the contact
+             block never moves, and only the active area's lines paint in.
+             Desktop: hover or keyboard focus on a word. Phone: each swipe up
+             steps through the areas before the end card. Script below,
+             styles under .aa-scope in global.css. -->
+        <div id="aa-zone">
+          <p
+            class="aa-again mt-4 text-[0.9375rem] leading-[1.6] text-ink-2 md:text-[1rem]"
+            style="animation-delay: 0.28s"
+          >
+            {t.scope.map((s, i) => (
+              <Fragment>{i > 0 && " / "}<span class="aa-word" data-area={s.key} data-label={s.word}>{s.word}</span></Fragment>
+            ))}<span class="aa-cursor ml-1.5" aria-hidden="true"></span>
+          </p>
 
-        <div class="aa-again mt-10 flex flex-col items-start gap-1.5" style="animation-delay: 0.4s">
+          <div
+            id="aa-scope"
+            class="aa-scope aa-again mt-2 text-[0.9375rem] leading-[1.6] md:text-[1rem]"
+            style="animation-delay: 0.34s"
+          >
+            {t.scope.map((s) => (
+              <div class="aa-scope-group" id={`aa-scope-${s.key}`} data-group={s.key}>
+                <p class="aa-scope-head text-ink-2">{s.word}</p>
+                <ul class="text-ink-3">
+                  {s.lines.map((l, i) => <li style={`--i: ${i}`}>{l}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="aa-again mt-6 flex flex-col items-start gap-1.5" style="animation-delay: 0.4s">
           <a
             href={`mailto:${t.email_addr}`}
             data-label={t.email_addr}
@@ -253,20 +282,47 @@ const railClass = "aa-rev text-[0.6875rem] uppercase tracking-[0.18em] text-ink-
 </script>
 
 <script>
-  // Scroll intent flips between the page and the end card. Down (wheel,
-  // swipe up, ArrowDown / PageDown / End / Space) closes the iris; up (or
-  // Escape) opens it again. A short lock keeps one wheel gesture from
-  // toggling twice.
+  // Scroll intent flips between the page and the end card, and the scope
+  // lines open under the services line.
+  //
+  // End card: down (wheel, ArrowDown / PageDown / End / Space) closes the
+  // iris; up (or Escape) opens it again. A short lock keeps one wheel
+  // gesture from toggling twice.
+  //
+  // Scope (live mode only, see data-live in the pre-paint script): the words
+  // of the services line become toggles. A mouse over a word, or keyboard
+  // focus on it, shows that area's lines; leaving the line and its lines
+  // restores the calm state. A tap toggles. On touch, each swipe is one step
+  // through calm -> apps -> AI -> web -> end card, and back the other way, so
+  // a phone gets the same lines by "scrolling" a page that does not scroll.
+  // One step per gesture, re-armed on touchstart: touchmove keeps firing for
+  // as long as the finger moves.
+  const root = document.documentElement;
   const home = document.getElementById("aa-home");
   const end = document.getElementById("aa-end");
+  const zone = document.getElementById("aa-zone");
+  const live = root.dataset.live === "on";
+  const words = [...document.querySelectorAll<HTMLElement>(".aa-word")];
+  const STEPS = ["", ...words.map((w) => w.dataset.area || ""), "end"];
+  let area = "";
   let lock = 0;
+  let pointer = "mouse";
 
-  function show(on) {
+  function setArea(next: string) {
+    if (!live || !home) return;
+    area = next;
+    if (area) home.dataset.area = area;
+    else delete home.dataset.area;
+    words.forEach((w) => w.setAttribute("aria-expanded", String(w.dataset.area === area)));
+  }
+
+  function show(on: boolean, next = "") {
     if (!home || !end || end.hidden === !on) return;
     if (lock) return;
     // The page loads static; only a return from the card paints the copy
     // back in (.aa-again in global.css).
     home.classList.add("is-back");
+    if (!on) setArea(next);
     const from = on ? home : end;
     const to = on ? end : home;
     const focused = document.activeElement;
@@ -284,6 +340,61 @@ const railClass = "aa-rev text-[0.6875rem] uppercase tracking-[0.18em] text-ink-
     lock = window.setTimeout(() => (lock = 0), 700);
   }
 
+  function step(dir: number) {
+    if (!live || !end) return show(dir > 0);
+    const cur = end.hidden ? STEPS.indexOf(area) : STEPS.length - 1;
+    const to = Math.min(STEPS.length - 1, Math.max(0, cur + dir));
+    if (to === cur) return;
+    if (STEPS[to] === "end") show(true);
+    else if (!end.hidden) show(false, STEPS[to]);
+    else setArea(STEPS[to]);
+  }
+
+  if (live && zone) {
+    // Upgrade the plain words into toggles. They are spans in the markup so
+    // that the static page carries no controls that do nothing.
+    words.forEach((w) => {
+      const key = w.dataset.area || "";
+      w.classList.add("aa-rev");
+      w.setAttribute("role", "button");
+      w.setAttribute("aria-controls", `aa-scope-${key}`);
+      w.setAttribute("aria-expanded", "false");
+      w.tabIndex = 0;
+      w.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "touch") setArea(key);
+      });
+      // Keyboard focus only: a tap or click also focuses the span, and that
+      // must not count as a second toggle.
+      w.addEventListener("focus", () => {
+        if (w.matches(":focus-visible")) setArea(key);
+      });
+      w.addEventListener("click", () => {
+        setArea(pointer === "touch" && area === key ? "" : key);
+      });
+      w.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        // Space would otherwise reach the end-card handler below.
+        e.preventDefault();
+        setArea(area === key ? "" : key);
+      });
+    });
+
+    window.addEventListener("pointerdown", (e) => (pointer = e.pointerType), { capture: true, passive: true });
+
+    zone.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "touch") return;
+      const f = document.activeElement;
+      if (f instanceof HTMLElement && zone.contains(f) && f.matches(":focus-visible")) return;
+      setArea("");
+    });
+
+    zone.addEventListener("focusout", (e) => {
+      if (e.relatedTarget instanceof Node && zone.contains(e.relatedTarget)) return;
+      if (pointer !== "touch" && zone.matches(":hover")) return;
+      setArea("");
+    });
+  }
+
   window.addEventListener(
     "wheel",
     (e) => {
@@ -294,19 +405,35 @@ const railClass = "aa-rev text-[0.6875rem] uppercase tracking-[0.18em] text-ink-
   );
 
   let touchY = 0;
-  window.addEventListener("touchstart", (e) => (touchY = e.touches[0].clientY), { passive: true });
+  let spent = false;
+  window.addEventListener(
+    "touchstart",
+    (e) => {
+      touchY = e.touches[0].clientY;
+      spent = false;
+    },
+    { passive: true },
+  );
   window.addEventListener(
     "touchmove",
     (e) => {
+      if (spent) return;
       const d = touchY - e.touches[0].clientY;
-      if (Math.abs(d) > 24) show(d > 0);
+      if (Math.abs(d) <= 24) return;
+      spent = true;
+      step(d > 0 ? 1 : -1);
     },
     { passive: true },
   );
 
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") return show(false);
-    if (e.target !== document.body && !end?.contains(e.target) && !home?.contains(e.target)) return;
+    if (e.defaultPrevented) return;
+    if (e.key === "Escape") {
+      setArea("");
+      return show(false);
+    }
+    const t = e.target as Node;
+    if (t !== document.body && !end?.contains(t) && !home?.contains(t)) return;
     if (["ArrowDown", "PageDown", "End", " "].includes(e.key)) show(true);
     if (["ArrowUp", "PageUp", "Home"].includes(e.key)) show(false);
   });

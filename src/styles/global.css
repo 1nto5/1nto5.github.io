@@ -224,6 +224,81 @@ button {
   animation-delay: 0.22s;
 }
 
+/* Scope lines under the services line (Home.astro, added 2026-12-12 at
+   Adrian's request). Static by default - no JS or reduced motion - every
+   area's lines show under their own label, as a plain list. Live mode
+   (:root[data-live]) turns the three lists into one stacked grid cell: all
+   three keep their box, so the cell is always as tall as the tallest list
+   and the contact block below never moves; only the active area
+   (#aa-home[data-area]) is visible, and its lines paint in one after
+   another with the page's own stepped wipe. Labels go visually hidden
+   there, since the highlighted word is the label. */
+.aa-scope li {
+  /* A plain-text list: hyphen marker in the accent, hanging indent of two
+     cells so a wrapped line lines up with the text, not the marker. */
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+.aa-scope li::before {
+  content: "- ";
+  content: "- " / "";
+  color: var(--color-accent);
+}
+
+.aa-scope-group + .aa-scope-group {
+  margin-top: 0.5rem;
+}
+
+:root[data-live] .aa-scope {
+  display: grid;
+}
+
+:root[data-live] .aa-scope-group {
+  grid-area: 1 / 1;
+  margin: 0;
+  visibility: hidden;
+}
+
+:root[data-live] .aa-scope-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#aa-home[data-area="apps"] [data-group="apps"],
+#aa-home[data-area="ai"] [data-group="ai"],
+#aa-home[data-area="web"] [data-group="web"] {
+  visibility: visible;
+}
+
+#aa-home[data-area="apps"] [data-group="apps"] li,
+#aa-home[data-area="ai"] [data-group="ai"] li,
+#aa-home[data-area="web"] [data-group="web"] li {
+  animation: aa-paint 0.24s steps(12, end) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* The words themselves, once the script has made them toggles: a dotted
+   underline says there is something behind them, the inverse-video sweep
+   (.aa-rev) answers a pointer, and the active word keeps its highlight
+   while its lines are open. inline-block makes the target the full line
+   height (24px at 15px), not the ~20px glyph box. */
+:root[data-live] .aa-word {
+  display: inline-block;
+  text-decoration: underline dotted var(--color-line-2);
+  text-underline-offset: 5px;
+  cursor: default;
+}
+
+/* Doubled class: outranks .aa-rev[data-label]::before, declared later. */
+.aa-rev.aa-word[aria-expanded="true"]::before {
+  clip-path: inset(0 0 0 0);
+}
+
 /* The end card opens like the iris old cartoons closed on, in reverse: a
    circle growing out of the copy's own box. Restarts every time the card is
    shown, since display: none between showings resets it. */
