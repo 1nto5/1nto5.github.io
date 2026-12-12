@@ -560,8 +560,8 @@ button {
    JetBrains Mono character cells, shown only through a soft
    circle that the pointer drags around. The layer is inert - no hit
    testing - and it starts fully hidden, so a visitor who never moves a mouse
-   never sees it. The script in Home.astro creates it, gated on a real
-   pointer and on motion being welcome. */
+   never sees it. The script in Home.astro creates it, gated on motion being
+   welcome; on touch it only shows in short bursts (.is-burst). */
 .aa-grid {
   position: fixed;
   inset: 0;
@@ -578,6 +578,15 @@ button {
   color: var(--color-grid);
   -webkit-mask-image: radial-gradient(circle 190px at var(--x, 50%) var(--y, 50%), #000 0%, rgb(0 0 0 / 0.35) 45%, transparent 72%);
   mask-image: radial-gradient(circle 190px at var(--x, 50%) var(--y, 50%), #000 0%, rgb(0 0 0 / 0.35) 45%, transparent 72%);
+}
+
+/* Touch: a short burst around a tapped (or auto-played) word, in a circle
+   sized to a phone so the contact links below only catch its faint edge,
+   fading out a little slower than it came. */
+.aa-grid.is-burst {
+  transition: opacity 600ms ease-out;
+  -webkit-mask-image: radial-gradient(circle 130px at var(--x, 50%) var(--y, 50%), #000 0%, rgb(0 0 0 / 0.35) 45%, transparent 72%);
+  mask-image: radial-gradient(circle 130px at var(--x, 50%) var(--y, 50%), #000 0%, rgb(0 0 0 / 0.35) 45%, transparent 72%);
 }
 
 @media (prefers-reduced-motion: reduce) {
