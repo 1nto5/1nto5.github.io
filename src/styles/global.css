@@ -555,8 +555,9 @@ button {
   }
 }
 
-/* The terminal underneath the page: a canvas painted with faint punctuation
-   in 9.6 x 24 JetBrains Mono character cells, shown only through a soft
+/* The terminal underneath the page: a canvas painted with faint tokens of
+   the active area (code, AI, web; a dim mix when idle) in 9.6 x 24
+   JetBrains Mono character cells, shown only through a soft
    circle that the pointer drags around. The layer is inert - no hit
    testing - and it starts fully hidden, so a visitor who never moves a mouse
    never sees it. The script in Home.astro creates it, gated on a real

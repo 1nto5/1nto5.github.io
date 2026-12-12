@@ -183,11 +183,17 @@ const lines = t.scope.map((s: { key: string; phrases: string[] }) => ({
 
 <script>
   // The pointer uncovers the terminal underneath the page: a buffer that is
-  // still computing something - faint, meaningless punctuation sitting in
-  // 9.6 x 24 character cells (one 16px JetBrains Mono cell), shown only
-  // inside a soft circle that follows the cursor. While the pointer moves, a
-  // few dozen cells around it are rewritten every tick, so the buffer keeps
-  // churning; the rest of the canvas is never touched. Three seconds after
+  // still computing something - faint scraps of the work itself, short
+  // tokens of code, AI and web (2026-12-12, Adrian's request; before that it
+  // was random punctuation), laid on 9.6 x 24 character cells (one 16px
+  // JetBrains Mono cell) and shown only inside a soft circle that follows
+  // the cursor. The buffer speaks the active area of the services line (the
+  // status line's data-area, whether a visitor or the auto-play set it):
+  // code tokens for apps, AI tokens for AI, web tokens for web, and a
+  // sparser, dimmer mix of all three when no area is active. While the
+  // pointer moves, a dozen slots around it are rewritten every tick, so the
+  // buffer keeps churning and drifts to the current area's set; the rest of
+  // the canvas is never touched. Three seconds after
   // the last move the loop stops - the layer stays where it is, but nothing
   // keeps changing or running on its own - and the next move restarts it.
   // A move writes two custom properties on rAF and touches no layout.
@@ -207,12 +213,26 @@ const lines = t.scope.map((s: { key: string; phrases: string[] }) => ({
 
     const CELL_W = 9.6;
     const CELL_H = 24;
-    const GLYPHS = ".:-+/\\|_=*'`";
-    const DENSITY = 0.55;
+    // A token is a few cells wide; each row is cut into slots of SLOT cells
+    // (the longest token plus a gap), and a slot holds one token or nothing,
+    // so tokens never touch and every character still sits in its own cell.
+    const SLOT = 5;
+    const TOKENS: Record<string, string[]> = {
+      apps: ["{ }", "</>", "=>", "()", "[]", "fn", "api", "db", "get", "post", "if", ";"],
+      ai: ["AI", ">_", "llm", "rag", "ocr", "pdf", "@", "→", "✓", "?", "tok", "ctx"],
+      web: ["www", "://", "<a>", "<h1>", "/", "#", ".pl", "seo", "200", "css", "llms"],
+    };
+    const MIX = Object.values(TOKENS).flat();
+    // Share of slots filled, and ink strength: an area fills the buffer,
+    // idle is fewer and dimmer.
+    const DENSITY = 0.7;
+    const DENSITY_IDLE = 0.45;
+    const ALPHA_IDLE = 0.65;
     // The mask fades out at 72% of 190px; churn a little past that.
     const RADIUS = 150;
     const TICK = 70;
-    const CHURN = 36;
+    const CHURN = 12;
+    const statusEl = document.getElementById("aa-status");
     // Stop churning this long after the last move. Moving content that runs
     // past five seconds needs a pause control; a still pointer is the pause.
     const IDLE = 3000;
@@ -221,17 +241,28 @@ const lines = t.scope.map((s: { key: string; phrases: string[] }) => ({
     let raf = 0;
     let ctx: CanvasRenderingContext2D | null = null;
     let cols = 0;
+    let slots = 0;
     let rows = 0;
     let visible = false;
     let last = 0;
     let moved = 0;
 
-    const cell = (c: number, r: number) => {
-      if (!ctx || c < 0 || r < 0 || c >= cols || r >= rows) return;
-      ctx.clearRect(c * CELL_W, r * CELL_H, CELL_W, CELL_H);
-      if (Math.random() > DENSITY) return;
-      const g = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-      ctx.fillText(g, (c + 0.5) * CELL_W, (r + 0.5) * CELL_H);
+    // Rewrites one slot: clears it, then maybe puts a token from the active
+    // area's set at a random cell inside it, one character per cell.
+    const slot = (s: number, r: number) => {
+      if (!ctx || s < 0 || r < 0 || s >= slots || r >= rows) return;
+      const x = s * SLOT * CELL_W;
+      ctx.clearRect(x, r * CELL_H, SLOT * CELL_W, CELL_H);
+      const set = TOKENS[statusEl?.dataset.area || ""];
+      if (Math.random() > (set ? DENSITY : DENSITY_IDLE)) return;
+      const pool = set || MIX;
+      const tok = pool[Math.floor(Math.random() * pool.length)];
+      // The slot's last cell always stays empty, so tokens never touch.
+      const at = Math.floor(Math.random() * (SLOT - tok.length));
+      ctx.globalAlpha = set ? 1 : ALPHA_IDLE;
+      for (let i = 0; i < tok.length; i++) {
+        if (tok[i] !== " ") ctx.fillText(tok[i], x + (at + i + 0.5) * CELL_W, (r + 0.5) * CELL_H);
+      }
     };
 
     const paint = () => {
@@ -248,17 +279,18 @@ const lines = t.scope.map((s: { key: string; phrases: string[] }) => ({
       ctx.textBaseline = "middle";
       ctx.textAlign = "center";
       cols = Math.ceil(w / CELL_W);
+      slots = Math.ceil(cols / SLOT);
       rows = Math.ceil(h / CELL_H);
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cell(c, r);
+      for (let r = 0; r < rows; r++) for (let s = 0; s < slots; s++) slot(s, r);
     };
 
     const churn = () => {
-      const rc = Math.ceil(RADIUS / CELL_W);
+      const rs = Math.ceil(RADIUS / (CELL_W * SLOT));
       const rr = Math.ceil(RADIUS / CELL_H);
-      const cc = Math.floor(px / CELL_W);
+      const cs = Math.floor(px / (CELL_W * SLOT));
       const cr = Math.floor(py / CELL_H);
       for (let i = 0; i < CHURN; i++) {
-        cell(cc + Math.round((Math.random() * 2 - 1) * rc), cr + Math.round((Math.random() * 2 - 1) * rr));
+        slot(cs + Math.round((Math.random() * 2 - 1) * rs), cr + Math.round((Math.random() * 2 - 1) * rr));
       }
     };
 
