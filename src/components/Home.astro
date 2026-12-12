@@ -97,16 +97,15 @@ const run = (r: { n: number; t: number; d: number }) => `--n:${r.n};--t:${r.t}s;
                here: this block does not change or move. With JS (data-live)
                the script makes the words toggles: hover, keyboard focus or a
                tap on a word sets the status line to that area. With motion
-               (data-motion) the words pulse one after another a few times
-               (data-hint, --i is the order) until one is used. -->
+               (data-motion) the words take turns showing their area on their
+               own for a while after load (auto-play), until one is used. -->
           <p
             id="aa-zone"
             class="aa-again mt-4 w-fit text-[1.1875rem] leading-[1.6] text-ink-2 md:text-[1.3125rem]"
             style="animation-delay: 0.28s"
-            data-hint
           >
             {t.scope.map((s, i) => (
-              <Fragment>{i > 0 && <span class="text-ink-3"> / </span>}<span class="aa-word" data-area={s.key} data-label={s.word} style={`--i:${i}`}>{s.word}</span></Fragment>
+              <Fragment>{i > 0 && <span class="text-ink-3"> / </span>}<span class="aa-word" data-area={s.key} data-label={s.word}>{s.word}</span></Fragment>
             ))}
           </p>
 
@@ -340,15 +339,73 @@ const run = (r: { n: number; t: number; d: number }) => `--n:${r.n};--t:${r.t}s;
   let lock = 0;
   let pointer = "mouse";
 
-  // The pulse on the words (data-hint, CSS) is an invitation: it stops for
-  // good the first time a word is used, when the end card opens (the copy
-  // would replay it on the way back) and once its last round ends.
-  function quiet() {
-    zone?.removeAttribute("data-hint");
+  // Auto-play (motion only): after the A.A cue the words take turns as if
+  // hovered - the word gets its inverse-video block (.is-demo), the status
+  // line types its phrases, holds them long enough to read, fades out, and
+  // the next word follows; after the last one the line returns to idle,
+  // rests, and the round repeats, DEMO_ROUNDS times in all. It is only an
+  // invitation: anything the visitor does with the words, a tap anywhere,
+  // Escape or the end card (every path into setArea) stops it for good,
+  // and from then on the visitor's own state is the only state. It never
+  // touches aria-expanded or the `area` the visitor's input works from.
+  const DEMO_START = 1400;
+  const DEMO_HOLD = 2200;
+  const DEMO_FADE = 300;
+  const DEMO_REST = 3000;
+  const DEMO_ROUNDS = 2;
+  let demoOn = false;
+  let demoTimer = 0;
+
+  function demoShow(key: string) {
+    if (!status) return;
+    status.classList.remove("is-fading");
+    words.forEach((w) => w.classList.toggle("is-demo", w.dataset.area === key));
+    if (key) status.dataset.area = key;
+    else delete status.dataset.area;
+  }
+
+  function stopDemo() {
+    if (!demoOn) return;
+    demoOn = false;
+    window.clearTimeout(demoTimer);
+    status?.classList.remove("is-fading");
+    words.forEach((w) => w.classList.remove("is-demo"));
+    if (status && !area) delete status.dataset.area;
+  }
+
+  function startDemo() {
+    if (!status) return;
+    const steps: [number, () => void][] = [];
+    let at = DEMO_START;
+    for (let round = 0; round < DEMO_ROUNDS; round++) {
+      if (round) at += DEMO_REST;
+      words.forEach((w) => {
+        const key = w.dataset.area || "";
+        const line = document.getElementById(`aa-status-${key}`);
+        const typed = parseFloat(line?.style.getPropertyValue("--ae") || "0") * 1000;
+        steps.push([at, () => demoShow(key)]);
+        at += typed + DEMO_HOLD;
+        steps.push([at, () => status.classList.add("is-fading")]);
+        at += DEMO_FADE;
+      });
+      steps.push([at, () => demoShow("")]);
+    }
+    steps.push([at, () => (demoOn = false)]);
+    demoOn = true;
+    let last = 0;
+    const next = (i: number) => {
+      if (!demoOn || i >= steps.length) return;
+      demoTimer = window.setTimeout(() => {
+        last = steps[i][0];
+        steps[i][1]();
+        next(i + 1);
+      }, steps[i][0] - last);
+    };
+    next(0);
   }
 
   function setArea(next: string) {
-    if (next) quiet();
+    stopDemo();
     if (!live || !status || next === area) return;
     area = next;
     if (area) status.dataset.area = area;
@@ -362,7 +419,6 @@ const run = (r: { n: number; t: number; d: number }) => `--n:${r.n};--t:${r.t}s;
     // The page loads static; only a return from the card paints the copy
     // back in (.aa-again in global.css).
     home.classList.add("is-back");
-    quiet();
     // The words go away with the copy, so the status line goes back to idle.
     setArea("");
     const from = on ? home : end;
@@ -413,10 +469,6 @@ const run = (r: { n: number; t: number; d: number }) => `--n:${r.n};--t:${r.t}s;
       });
     });
 
-    words[words.length - 1]?.addEventListener("animationend", (e) => {
-      if (e.animationName === "aa-hint") quiet();
-    });
-
     // pointerdown rather than click for "anywhere else": iOS fires no click
     // on a tap over plain text.
     window.addEventListener(
@@ -440,6 +492,8 @@ const run = (r: { n: number; t: number; d: number }) => `--n:${r.n};--t:${r.t}s;
       if (pointer !== "touch" && zone.matches(":hover")) return;
       setArea("");
     });
+
+    if (root.dataset.motion === "on") startDemo();
   }
 
   window.addEventListener(

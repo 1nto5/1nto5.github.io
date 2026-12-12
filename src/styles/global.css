@@ -401,36 +401,23 @@ button {
   }
 }
 
-/* The invitation: once the A.A cue has settled (1.4 s), the three words
-   pulse one after another - a small swell into the accent, 0.6 s each -
-   and the sequence comes back every 6 s, three times in all (about 20 s),
-   then rests. The script removes data-hint for good the first time a word
-   is hovered, focused or tapped, when the end card opens and when the last
-   round ends, so it never replays. Motion only (data-motion); under reduced
-   motion the words are just styled as above. */
-@keyframes aa-hint {
-  0%,
-  10%,
-  100% {
-    transform: none;
-    color: var(--color-ink);
-    text-decoration-color: rgb(var(--rgb-accent) / 0.6);
-  }
-  5% {
-    transform: scale(1.06);
-    color: var(--color-accent);
-    text-decoration-color: var(--color-accent);
-  }
+/* Auto-play (Home.astro script, motion only): after load the words take
+   turns being "hovered" - .is-demo gives a word the same inverse-video
+   block a real hover does (swept in by the .aa-rev transition) while the
+   status line types that area's phrases. Between areas the line fades out
+   (#aa-status.is-fading) and the next one fades in as it types, so nothing
+   jumps. The opacity transition is motion-only, so a real hover or tap
+   still swaps the line at once. */
+.aa-rev.aa-word.is-demo::before {
+  clip-path: inset(0 0 0 0);
 }
 
-:root[data-live][data-motion] #aa-zone[data-hint] .aa-word {
-  animation: aa-hint 6s ease-in-out calc(1.4s + var(--i) * 0.6s) 3;
+:root[data-motion] .aa-status > * {
+  transition: opacity 0.3s ease;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  #aa-zone .aa-word {
-    animation: none !important;
-  }
+.aa-status.is-fading > * {
+  opacity: 0;
 }
 
 /* Doubled class: outranks .aa-rev[data-label]::before, declared later. */
