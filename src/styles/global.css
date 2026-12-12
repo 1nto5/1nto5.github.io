@@ -224,69 +224,75 @@ button {
   animation-delay: 0.22s;
 }
 
-/* Scope lines under the services line (Home.astro, added 2026-12-12 at
-   Adrian's request). Static by default - no JS or reduced motion - every
-   area's lines show under their own label, as a plain list. Live mode
-   (:root[data-live]) turns the three lists into one stacked grid cell: all
-   three keep their box, so the cell is always as tall as the tallest list
-   and the contact block below never moves; only the active area
-   (#aa-home[data-area]) is visible, and its lines paint in one after
-   another with the page's own stepped wipe. Labels go visually hidden
-   there, since the highlighted word is the label. */
-.aa-scope li {
-  /* A plain-text list: hyphen marker in the accent, hanging indent of two
-     cells so a wrapped line lines up with the text, not the marker. */
-  padding-left: 2ch;
-  text-indent: -2ch;
-}
-
-.aa-scope li::before {
-  content: "- ";
-  content: "- " / "";
-  color: var(--color-accent);
-}
-
-.aa-scope-group + .aa-scope-group {
-  margin-top: 0.5rem;
-}
-
-:root[data-live] .aa-scope {
-  display: grid;
-}
-
-:root[data-live] .aa-scope-group {
-  grid-area: 1 / 1;
-  margin: 0;
-  visibility: hidden;
-}
-
-:root[data-live] .aa-scope-head {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+/* Status line (Home.astro footer, picked by Adrian 2026-12-12): a quiet
+   shell prompt above the privacy link. Static by default - no JS or reduced
+   motion - it lists every area, one prompt line under another, with the
+   idle prompt left out. Live mode (:root[data-live]) stacks the idle prompt
+   and the three area lines in one grid cell: all keep their box, so the cell
+   is as tall as the longest line (two or three rows once a phone wraps it)
+   and nothing above it ever moves. Only one is visible: the idle prompt, or
+   the area named by #aa-status[data-area], whose phrases are typed in with
+   the page's own stepped wipe. Lines sit on the cell's bottom edge, so the
+   prompt stays next to the privacy link. */
+.aa-nw {
+  /* A phrase (and the prompt) never breaks inside: a long line wraps between
+     phrases, and each separator stays with the phrase before it. */
   white-space: nowrap;
 }
 
-#aa-home[data-area="apps"] [data-group="apps"],
-#aa-home[data-area="ai"] [data-group="ai"],
-#aa-home[data-area="web"] [data-group="web"] {
+.aa-status .aa-cursor {
+  margin-left: 0.375em;
+}
+
+/* Static: no idle prompt, and the cursor only at the end of the last line. */
+.aa-status-idle,
+.aa-status-line:not(:last-child) .aa-cursor {
+  display: none;
+}
+
+:root[data-live] .aa-status {
+  display: grid;
+}
+
+:root[data-live] .aa-status > p {
+  display: block;
+  grid-area: 1 / 1;
+  align-self: end;
+  visibility: hidden;
+}
+
+:root[data-live] .aa-status-line .aa-cursor {
+  display: inline-block;
+}
+
+/* Same :root[data-live] prefix as the rule above, or it would not win. */
+:root[data-live] .aa-status:not([data-area]) .aa-status-idle,
+:root[data-live] .aa-status[data-area="apps"] [data-line="apps"],
+:root[data-live] .aa-status[data-area="ai"] [data-line="ai"],
+:root[data-live] .aa-status[data-area="web"] [data-line="web"] {
   visibility: visible;
 }
 
-#aa-home[data-area="apps"] [data-group="apps"] li,
-#aa-home[data-area="ai"] [data-group="ai"] li,
-#aa-home[data-area="web"] [data-group="web"] li {
-  animation: aa-paint 0.24s steps(12, end) backwards;
-  animation-delay: calc(var(--i, 0) * 70ms);
+/* Typed in: the prompt is there at once, the phrases appear left to right
+   in steps, the way a line of output lands. The animation applies only
+   while its selector matches, so every change of area starts it over. */
+.aa-status[data-area="apps"] [data-line="apps"] .aa-type,
+.aa-status[data-area="ai"] [data-line="ai"] .aa-type,
+.aa-status[data-area="web"] [data-line="web"] .aa-type {
+  animation: aa-paint 0.5s steps(36, end) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aa-status .aa-type {
+    animation: none !important;
+  }
 }
 
 /* The words themselves, once the script has made them toggles: a dotted
    underline says there is something behind them, the inverse-video sweep
    (.aa-rev) answers a pointer, and the active word keeps its highlight
-   while its lines are open. inline-block makes the target the full line
-   height (24px at 15px), not the ~20px glyph box. */
+   while the status line shows its area. inline-block makes the target the
+   full line height (24px at 15px), not the ~20px glyph box. */
 :root[data-live] .aa-word {
   display: inline-block;
   text-decoration: underline dotted var(--color-line-2);
@@ -442,8 +448,8 @@ button {
   }
 }
 
-/* The one terminal signal that carries the register: a thin beam cursor
-   standing at the end of the services line. The Ghostty config runs
+/* The terminal signal that carries the register: a thin beam cursor
+   standing at the end of the status line's prompt. The Ghostty config runs
    cursor-style-blink = true, so it blinks - four times, about 4.2s, then
    rests solid: blinking that runs past five seconds would need a pause
    control. The animation has no fill mode, so once it ends the cursor is

@@ -4,30 +4,31 @@
     {
       "key": "apps",
       "word": "aplikacje",
-      "lines": [
-        "narzędzia wewnętrzne zamiast Excela",
-        "panele, rezerwacje, portale",
-        "kod należy do Ciebie"
+      "phrases": [
+        "aplikacje webowe",
+        "narzędzia wewnętrzne",
+        "integracje"
       ]
     },
     {
       "key": "ai",
       "word": "AI",
-      "lines": [
-        "automatyzacja faktur i maili",
-        "asystent na dokumentach firmy",
-        "szkolenie zespołu z AI"
+      "phrases": [
+        "automatyzacje",
+        "asystenci AI",
+        "szkolenia"
       ]
     },
     {
       "key": "web",
       "word": "www",
-      "lines": [
-        "szybkie strony firmowe",
-        "teksty zmieniasz samodzielnie"
+      "phrases": [
+        "strony firmowe",
+        "landing page"
       ]
     }
   ],
+  "status_root": "~/oferta",
   "email_addr": "czesc@adrianantosiak.pl",
   "phone": "+48 503 751 676",
   "theme_l": "Zmień motyw",

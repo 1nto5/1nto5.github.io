@@ -4,30 +4,31 @@
     {
       "key": "apps",
       "word": "apps",
-      "lines": [
-        "internal tools instead of Excel",
-        "dashboards, bookings, portals",
-        "the code is yours"
+      "phrases": [
+        "web apps",
+        "internal tools",
+        "integrations"
       ]
     },
     {
       "key": "ai",
       "word": "AI",
-      "lines": [
-        "invoice and email automation",
-        "an assistant on your company docs",
-        "AI training for your team"
+      "phrases": [
+        "automations",
+        "AI assistants",
+        "training"
       ]
     },
     {
       "key": "web",
       "word": "web",
-      "lines": [
-        "fast company websites",
-        "you edit the copy yourself"
+      "phrases": [
+        "company websites",
+        "landing pages"
       ]
     }
   ],
+  "status_root": "~/offer",
   "email_addr": "hi@adrianantosiak.pl",
   "phone": "+48 503 751 676",
   "theme_l": "Switch theme",
