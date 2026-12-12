@@ -44,11 +44,11 @@
     "sections": [
       [
         "Administrator danych",
-        "Administratorem danych jest Adrian Antosiak. Kontakt w sprawach związanych z danymi osobowymi: kontakt@adrianantosiak.pl."
+        "Administratorem danych jest Adrian Antosiak. Kontakt w sprawach związanych z danymi osobowymi: czesc@adrianantosiak.pl."
       ],
       [
         "Zakres zbieranych danych",
-        "Sama wizyta na stronie nie powoduje zapisu danych osobowych po mojej stronie. Hosting GitHub Pages może prowadzić techniczne logi serwerowe (adres IP, user-agent, czas żądania) zgodnie z własną polityką - nie mam do nich dostępu. Jeśli napiszesz na kontakt@adrianantosiak.pl lub zadzwonisz, zapisuję Twoje imię, adres e-mail lub numer telefonu oraz treść zapytania."
+        "Sama wizyta na stronie nie powoduje zapisu danych osobowych po mojej stronie. Hosting GitHub Pages może prowadzić techniczne logi serwerowe (adres IP, user-agent, czas żądania) zgodnie z własną polityką - nie mam do nich dostępu. Jeśli napiszesz na czesc@adrianantosiak.pl lub zadzwonisz, zapisuję Twoje imię, adres e-mail lub numer telefonu oraz treść zapytania."
       ],
       [
         "Podstawa prawna",
@@ -68,15 +68,15 @@
       ],
       [
         "Twoje prawa",
-        "Masz prawo: dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, sprzeciwu, przenoszenia oraz wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych (uodo.gov.pl). Aby z nich skorzystać, napisz na kontakt@adrianantosiak.pl."
+        "Masz prawo: dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, sprzeciwu, przenoszenia oraz wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych (uodo.gov.pl). Aby z nich skorzystać, napisz na czesc@adrianantosiak.pl."
       ],
       [
         "Kontakt",
-        "W sprawach dotyczących danych osobowych napisz na kontakt@adrianantosiak.pl."
+        "W sprawach dotyczących danych osobowych napisz na czesc@adrianantosiak.pl."
       ]
     ],
     "updated_l": "Ostatnia aktualizacja",
-    "updated_v": "2026-08-31",
+    "updated_v": "2026-12-12",
     "back_home_l": "← Strona główna"
   }
 }
