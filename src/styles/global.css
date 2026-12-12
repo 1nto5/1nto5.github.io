@@ -291,39 +291,14 @@ button {
   visibility: visible;
 }
 
-/* Typed in. Every run (each phrase of a line) holds the width of its
+/* Typed in by the script (Home.astro), a character at a time with a human,
+   uneven rhythm. Every run (each phrase of a line) holds the width of its
    finished text from the start (min-width in character cells), so a line
-   wraps where it will end up and nothing reflows while it types. Inside it,
-   the text box (.aa-t) grows a cell per step and the run's cursor sits right
-   after it; the cursor's negative right margin cancels its own width, so it
-   never widens the run. --n, --t and --d come from Home.astro. The text box
-   rests at its natural width; the animation only holds it narrower while it
-   runs (fill "backwards", as with aa-paint). An animation applies only while
-   its selector matches, so every change of area starts it over. Under
-   reduced motion the line is simply there, its cursor at the end. */
-@keyframes aa-type {
-  from {
-    max-width: 0;
-  }
-  to {
-    max-width: calc(var(--n) * 1ch);
-  }
-}
-
-@keyframes aa-on {
-  from,
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes aa-wait {
-  from,
-  to {
-    opacity: 0;
-  }
-}
-
+   wraps where it will end up and nothing reflows while it types or is
+   erased. Inside it, the text box (.aa-t) is opened a cell at a time with
+   an inline max-width, and the run's cursor sits right after it; the
+   cursor's negative right margin cancels its own width, so it never widens
+   the run. */
 :root[data-live] .aa-run {
   display: inline-block;
   min-width: calc(var(--n) * 1ch);
@@ -337,42 +312,30 @@ button {
   overflow: hidden;
 }
 
-/* One beam at a time, and never ahead of the text: the cursors are there
-   but clear (and not blinking) until their area is shown. */
-:root[data-live] .aa-line .aa-cursor {
+/* One beam at a time, and never ahead of the text: the script puts
+   .is-cur on the one cursor that shows (the idle one, or the run being
+   typed or erased). It is solid while it types or erases and blinks
+   (.is-blink, the finite aa-blink) only while it waits: idle, or holding a
+   finished line. */
+:root[data-live] .aa-status .aa-cursor {
   display: inline-block;
-  margin-right: -0.505em;
   opacity: 0;
   animation: none;
 }
 
-:root[data-live] .aa-status[data-area="apps"] [data-line="apps"] .aa-t,
-:root[data-live] .aa-status[data-area="ai"] [data-line="ai"] .aa-t,
-:root[data-live] .aa-status[data-area="web"] [data-line="web"] .aa-t {
-  animation: aa-type var(--t) steps(var(--n), end) var(--d) backwards;
+:root[data-live] .aa-line .aa-cursor {
+  margin-right: -0.505em;
 }
 
-/* Each phrase shows its beam only while it is typed... */
-:root[data-live] .aa-status[data-area="apps"] [data-line="apps"] .aa-cursor,
-:root[data-live] .aa-status[data-area="ai"] [data-line="ai"] .aa-cursor,
-:root[data-live] .aa-status[data-area="web"] [data-line="web"] .aa-cursor {
-  animation: aa-on calc(var(--t) + 0.02s) linear var(--d);
-}
-
-/* ...except the last, whose beam stays once it starts and blinks a few
-   times when the line is done. The base rule above has no animation, so
-   the blink starts fresh every time the area is shown. */
-:root[data-live] .aa-status[data-area="apps"] [data-line="apps"] .aa-run:last-child .aa-cursor,
-:root[data-live] .aa-status[data-area="ai"] [data-line="ai"] .aa-run:last-child .aa-cursor,
-:root[data-live] .aa-status[data-area="web"] [data-line="web"] .aa-run:last-child .aa-cursor {
+:root[data-live] .aa-status .aa-cursor.is-cur {
   opacity: 1;
-  animation:
-    aa-blink 1.06s steps(1, end) var(--ae) 4,
-    aa-wait 0s var(--d) backwards;
+}
+
+:root[data-live] .aa-status .aa-cursor.is-cur.is-blink {
+  animation: aa-blink 1.06s steps(1, end) 4;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aa-status .aa-t,
   .aa-status .aa-cursor {
     animation: none !important;
   }
@@ -380,17 +343,31 @@ button {
 
 /* The words themselves, once the script has made them toggles (with JS,
    motion or not): ink on a solid accent underline and a pointer say there
-   is something behind them, the inverse-video sweep (.aa-rev) answers a
-   pointer, and the active word keeps its highlight while the status line
-   shows its area. inline-block makes the target the full line height
-   (30px at 19px); on touch an invisible ::after stretches it to 46px
-   without touching the layout (::before is the .aa-rev overlay). */
+   is something behind them. inline-block makes the target the full line
+   height (30px at 19px); on touch an invisible ::after stretches it to
+   46px without touching the layout. Their own .aa-rev sweep (::before) is
+   off: one shared block marks the active word instead (.aa-glide below). */
 :root[data-live] .aa-word {
   display: inline-block;
+  z-index: 1;
   color: var(--color-ink);
   text-decoration: underline 1.5px rgb(var(--rgb-accent) / 0.6);
   text-underline-offset: 6px;
   cursor: pointer;
+}
+
+:root[data-live] .aa-rev.aa-word::before {
+  content: none;
+}
+
+:root[data-live] .aa-word.is-on {
+  color: var(--color-bg);
+  text-decoration-color: transparent;
+}
+
+:root[data-live] .aa-word:focus-visible:not(.is-on) {
+  outline: 1.5px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 @media (pointer: coarse) {
@@ -401,28 +378,68 @@ button {
   }
 }
 
-/* Auto-play (Home.astro script, motion only): after load the words take
-   turns being "hovered" - .is-demo gives a word the same inverse-video
-   block a real hover does (swept in by the .aa-rev transition) while the
-   status line types that area's phrases. Between areas the line fades out
-   (#aa-status.is-fading) and the next one fades in as it types, so nothing
-   jumps. The opacity transition is motion-only, so a real hover or tap
-   still swaps the line at once. */
-.aa-rev.aa-word.is-demo::before {
-  clip-path: inset(0 0 0 0);
+/* One travelling highlight (2026-12-12): a single accent block, created by
+   the script inside #aa-zone, sits behind the active word (hover, focus,
+   tap or auto-play; the word itself turns to the ground colour, .is-on) and
+   glides to the next one - position and width, ease-out - instead of three
+   blocks switching off and on. With nothing active it fades and shrinks
+   away where it is. It starts as a zero-width block at the left edge of the
+   line, so the first word's block grows in from there. --gx / --gy / --gw /
+   --gh are the active word's box, written by the script. Motion only: under
+   reduced motion it simply jumps. */
+:root[data-live] #aa-zone {
+  position: relative;
 }
 
-:root[data-motion] .aa-status > * {
-  transition: opacity 0.3s ease;
-}
-
-.aa-status.is-fading > * {
+.aa-glide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--gw, 0);
+  height: var(--gh, 0);
+  translate: var(--gx, 0) var(--gy, 0);
+  scale: 0.85;
   opacity: 0;
+  background: var(--color-accent);
+  pointer-events: none;
 }
 
-/* Doubled class: outranks .aa-rev[data-label]::before, declared later. */
-.aa-rev.aa-word[aria-expanded="true"]::before {
-  clip-path: inset(0 0 0 0);
+.aa-glide.is-on {
+  scale: 1;
+  opacity: 1;
+}
+
+:root[data-motion] .aa-glide {
+  transition:
+    translate 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+    width 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+    scale 0.2s ease-out,
+    opacity 0.2s ease-out;
+}
+
+:root[data-motion] .aa-word {
+  transition: color 0.2s ease-out, text-decoration-color 0.2s ease-out;
+}
+
+/* A word turns to the ground colour only once the block is mostly under
+   it, so no letter goes pale over bare ground while the block travels; it
+   turns back at once as the block leaves. */
+:root[data-motion] .aa-word.is-on {
+  transition-delay: 0.14s;
+}
+
+/* The close of the auto-play: the three underlines brighten once together
+   (#aa-zone.is-flash, removed by the script when it ends), a last "you can
+   touch these", then rest. */
+@keyframes aa-flash {
+  50% {
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2.5px;
+  }
+}
+
+:root[data-motion] #aa-zone.is-flash .aa-word {
+  animation: aa-flash 1s ease-in-out;
 }
 
 /* The end card opens like the iris old cartoons closed on, in reverse: a

@@ -10,25 +10,13 @@ const privacyHref = locale === "en" ? "/en/privacy/" : "/prywatnosc/";
 const tel = t.phone.replace(/\s/g, "");
 const railClass = "aa-rev text-[0.6875rem] uppercase tracking-[0.18em] text-ink-3";
 
-// Status line timing, in seconds: an area's phrases are typed one after
-// another, a character per STEP. Each typed run carries its own length (--n,
-// also the number of steps), duration (--t) and delay (--d); the line carries
-// the moment the last phrase is done (--ae), when its cursor starts blinking.
-const STEP = 0.016;
-const r3 = (n: number) => Math.round(n * 1000) / 1000;
-const lines = t.scope.map((s: { key: string; phrases: string[] }) => {
-  let at = 0;
-  const runs = s.phrases.map((ph, i) => {
-    const text = ph + (i < s.phrases.length - 1 ? " ·" : "");
-    const run = { text, n: text.length, t: r3(text.length * STEP), d: r3(at) };
-    // The space after the separator takes one step too.
-    at += text.length * STEP + STEP;
-    return run;
-  });
-  const last = runs[runs.length - 1];
-  return { key: s.key, runs, ae: r3(last.d + last.t) };
-});
-const run = (r: { n: number; t: number; d: number }) => `--n:${r.n};--t:${r.t}s;--d:${r.d}s`;
+// Status line: each phrase of an area is a run that knows its length in
+// character cells (--n), so it can hold its finished width while the script
+// types it; every run but the last carries its " ·" separator.
+const lines = t.scope.map((s: { key: string; phrases: string[] }) => ({
+  key: s.key,
+  runs: s.phrases.map((ph, i) => ph + (i < s.phrases.length - 1 ? " ·" : "")),
+}));
 ---
 
 <!-- Terminal register: everything is mono, the status line under the
@@ -174,8 +162,8 @@ const run = (r: { n: number; t: number; d: number }) => `--n:${r.n};--t:${r.t}s;
         <div id="aa-status" class="aa-status mt-10 text-[0.875rem] leading-[1.6] text-ink-3 max-[359px]:text-[0.8125rem]">
           <p class="aa-status-idle" aria-hidden="true"><span class="aa-nw">&gt; <span class="aa-cursor"></span></span></p>
           {lines.map((l) => (
-            <p class="aa-line" id={`aa-status-${l.key}`} data-line={l.key} style={`--ae:${l.ae}s`}><span aria-hidden="true">&gt;</span> <span class="text-ink-2" id={`aa-status-${l.key}-text`}>{l.runs.map((r, i) => (
-              <Fragment>{i > 0 && " "}<span class="aa-run" style={run(r)}><span class="aa-t">{r.text}</span><span class="aa-cursor" aria-hidden="true"></span></span></Fragment>
+            <p class="aa-line" id={`aa-status-${l.key}`} data-line={l.key}><span aria-hidden="true">&gt;</span> <span class="text-ink-2" id={`aa-status-${l.key}-text`}>{l.runs.map((r, i) => (
+              <Fragment>{i > 0 && " "}<span class="aa-run" style={`--n:${r.length}`}><span class="aa-t">{r}</span><span class="aa-cursor" aria-hidden="true"></span></span></Fragment>
             ))}</span></p>
           ))}
         </div>
@@ -327,90 +315,171 @@ const run = (r: { n: number; t: number; d: number }) => `--n:${r.n};--t:${r.t}s;
   // words become toggles. A mouse over a word, or keyboard focus on it, sets
   // the status line to that area; leaving the services line (or tabbing out
   // of it) returns it to the idle prompt. Touch has no hover: a tap on a word
-  // toggles it, a tap anywhere else returns to idle.
+  // toggles it, a tap anywhere else returns to idle. One accent block
+  // (.aa-glide) travels to the active word, and the line is typed in by
+  // hand, a character at a time with an uneven, human rhythm. Under reduced
+  // motion (no data-motion) the block jumps and the line is simply there.
   const root = document.documentElement;
   const home = document.getElementById("aa-home");
   const end = document.getElementById("aa-end");
   const zone = document.getElementById("aa-zone");
   const status = document.getElementById("aa-status");
   const live = root.dataset.live === "on";
+  const motion = root.dataset.motion === "on";
   const words = [...document.querySelectorAll<HTMLElement>(".aa-word")];
+  const idleCursor = status?.querySelector<HTMLElement>(".aa-status-idle .aa-cursor") || null;
   let area = "";
   let lock = 0;
   let pointer = "mouse";
+  // Every piece of typing, erasing or auto-play holds the job number it
+  // started with and stops as soon as a newer one exists.
+  let job = 0;
+  let glide: HTMLElement | null = null;
+  let glideKey = "";
 
-  // Auto-play (motion only): after the A.A cue the words take turns as if
-  // hovered - the word gets its inverse-video block (.is-demo), the status
-  // line types its phrases, holds them long enough to read, fades out, and
-  // the next word follows; after the last one the line returns to idle,
-  // rests, and the round repeats, DEMO_ROUNDS times in all. It is only an
-  // invitation: anything the visitor does with the words, a tap anywhere,
-  // Escape or the end card (every path into setArea) stops it for good,
-  // and from then on the visitor's own state is the only state. It never
-  // touches aria-expanded or the `area` the visitor's input works from.
-  const DEMO_START = 1400;
-  const DEMO_HOLD = 2200;
-  const DEMO_FADE = 300;
-  const DEMO_REST = 3000;
+  type Run = { t: HTMLElement; c: HTMLElement; n: number; text: string };
+  const runsOf = (key: string): Run[] =>
+    [...(document.getElementById(`aa-status-${key}`)?.querySelectorAll<HTMLElement>(".aa-run") || [])].map((r) => {
+      const t = r.querySelector<HTMLElement>(".aa-t")!;
+      return { t, c: r.querySelector<HTMLElement>(".aa-cursor")!, n: (t.textContent || "").length, text: t.textContent || "" };
+    });
+  const rand = (a: number, b: number) => a + Math.random() * (b - a);
+  const wait = (ms: number, my: number) =>
+    new Promise<boolean>((done) => window.setTimeout(() => done(my === job), ms));
+
+  // The one visible beam: solid while it types or erases, blinking (four
+  // times, then solid) while it waits. Re-adding the class restarts it.
+  function beam(c: HTMLElement | null, blink: boolean) {
+    status?.querySelectorAll(".aa-cursor").forEach((x) => x.classList.remove("is-cur", "is-blink"));
+    if (!c) return;
+    c.classList.add("is-cur");
+    if (blink) {
+      void c.offsetWidth;
+      c.classList.add("is-blink");
+    }
+  }
+
+  // The travelling highlight follows the active word ("" = none).
+  function glideTo(key: string) {
+    glideKey = key;
+    words.forEach((w) => w.classList.toggle("is-on", w.dataset.area === key));
+    if (!glide) return;
+    const w = words.find((x) => x.dataset.area === key);
+    if (!w) return glide.classList.remove("is-on");
+    glide.style.setProperty("--gx", w.offsetLeft + "px");
+    glide.style.setProperty("--gy", w.offsetTop + "px");
+    glide.style.setProperty("--gw", w.offsetWidth + "px");
+    glide.style.setProperty("--gh", w.offsetHeight + "px");
+    glide.classList.add("is-on");
+  }
+
+  // Shows a line at once (or the idle prompt for ""), cursor at its end.
+  function lineNow(key: string) {
+    if (!status) return;
+    if (!key) {
+      delete status.dataset.area;
+      return beam(idleCursor, true);
+    }
+    const runs = runsOf(key);
+    runs.forEach((r) => (r.t.style.maxWidth = ""));
+    status.dataset.area = key;
+    beam(runs[runs.length - 1]?.c || null, true);
+  }
+
+  // Types a line from empty. Typing is uneven on purpose: 18-50 ms a
+  // character (scaled by pace), now and then a longer beat after a space,
+  // and a pause between phrases, like someone typing. Resolves false if a
+  // newer job took over.
+  async function typeLine(key: string, my: number, pace: number) {
+    if (!status) return false;
+    const runs = runsOf(key);
+    runs.forEach((r) => (r.t.style.maxWidth = "0ch"));
+    status.dataset.area = key;
+    for (let i = 0; i < runs.length; i++) {
+      const r = runs[i];
+      beam(r.c, false);
+      if (i && !(await wait(rand(50, 120) * pace, my))) return false;
+      for (let k = 1; k <= r.n; k++) {
+        r.t.style.maxWidth = k + "ch";
+        let d = rand(18, 50);
+        if (r.text[k - 1] === " " && Math.random() < 0.4) d += rand(40, 120);
+        if (!(await wait(d * pace, my))) return false;
+      }
+      r.t.style.maxWidth = "";
+    }
+    beam(runs[runs.length - 1].c, true);
+    return true;
+  }
+
+  // Erases a line back to "> ", faster and steadier than typing.
+  async function eraseLine(key: string, my: number) {
+    const runs = runsOf(key);
+    for (let i = runs.length - 1; i >= 0; i--) {
+      const r = runs[i];
+      beam(r.c, false);
+      for (let k = r.n - 1; k >= 0; k--) {
+        r.t.style.maxWidth = k + "ch";
+        if (!(await wait(rand(9, 13), my))) return false;
+      }
+    }
+    return true;
+  }
+
+  // Auto-play (motion only): from the moment the A.A cue settles, the words
+  // take turns as if hovered - the block glides to the word, the line types
+  // its phrases, holds them long enough to read, and the cursor erases them
+  // back to "> " before the next word; after the last one the block fades,
+  // the line rests at idle, and the round repeats, DEMO_ROUNDS times in all
+  // (about 23 s), closing with one soft flash of the three underlines. It
+  // is only an invitation: anything the visitor does with the words, a tap
+  // anywhere, Escape or the end card (every path into setArea) stops it for
+  // good, and from then on the visitor's own state is the only state. It
+  // never touches aria-expanded or the `area` the visitor's input works from.
+  const DEMO_START = 1120;
+  const DEMO_HOLD = 1300;
+  const DEMO_REST = 1000;
   const DEMO_ROUNDS = 2;
   let demoOn = false;
-  let demoTimer = 0;
 
-  function demoShow(key: string) {
-    if (!status) return;
-    status.classList.remove("is-fading");
-    words.forEach((w) => w.classList.toggle("is-demo", w.dataset.area === key));
-    if (key) status.dataset.area = key;
-    else delete status.dataset.area;
+  async function runDemo() {
+    const my = ++job;
+    demoOn = true;
+    const keys = words.map((w) => w.dataset.area || "");
+    if (!(await wait(DEMO_START, my))) return;
+    for (let round = 0; round < DEMO_ROUNDS; round++) {
+      if (round && !(await wait(DEMO_REST, my))) return;
+      for (const key of keys) {
+        glideTo(key);
+        if (!(await typeLine(key, my, 1))) return;
+        if (!(await wait(DEMO_HOLD, my))) return;
+        if (!(await eraseLine(key, my))) return;
+      }
+      glideTo("");
+      lineNow("");
+    }
+    demoOn = false;
+    zone?.classList.add("is-flash");
   }
 
   function stopDemo() {
+    zone?.classList.remove("is-flash");
     if (!demoOn) return;
     demoOn = false;
-    window.clearTimeout(demoTimer);
-    status?.classList.remove("is-fading");
-    words.forEach((w) => w.classList.remove("is-demo"));
-    if (status && !area) delete status.dataset.area;
-  }
-
-  function startDemo() {
-    if (!status) return;
-    const steps: [number, () => void][] = [];
-    let at = DEMO_START;
-    for (let round = 0; round < DEMO_ROUNDS; round++) {
-      if (round) at += DEMO_REST;
-      words.forEach((w) => {
-        const key = w.dataset.area || "";
-        const line = document.getElementById(`aa-status-${key}`);
-        const typed = parseFloat(line?.style.getPropertyValue("--ae") || "0") * 1000;
-        steps.push([at, () => demoShow(key)]);
-        at += typed + DEMO_HOLD;
-        steps.push([at, () => status.classList.add("is-fading")]);
-        at += DEMO_FADE;
-      });
-      steps.push([at, () => demoShow("")]);
-    }
-    steps.push([at, () => (demoOn = false)]);
-    demoOn = true;
-    let last = 0;
-    const next = (i: number) => {
-      if (!demoOn || i >= steps.length) return;
-      demoTimer = window.setTimeout(() => {
-        last = steps[i][0];
-        steps[i][1]();
-        next(i + 1);
-      }, steps[i][0] - last);
-    };
-    next(0);
+    job++;
+    glideTo(area);
+    lineNow(area);
   }
 
   function setArea(next: string) {
     stopDemo();
     if (!live || !status || next === area) return;
     area = next;
-    if (area) status.dataset.area = area;
-    else delete status.dataset.area;
     words.forEach((w) => w.setAttribute("aria-expanded", String(w.dataset.area === area)));
+    glideTo(area);
+    const my = ++job;
+    // The visitor's own hover types a little quicker than the auto-play.
+    if (area && motion) typeLine(area, my, 0.6);
+    else lineNow(area);
   }
 
   function show(on: boolean) {
@@ -493,7 +562,24 @@ const run = (r: { n: number; t: number; d: number }) => `--n:${r.n};--t:${r.t}s;
       setArea("");
     });
 
-    if (root.dataset.motion === "on") startDemo();
+    // The highlight block lives in the line; it starts as a zero-width
+    // block at the line's left edge, so the first word's block grows in.
+    glide = document.createElement("span");
+    glide.className = "aa-glide";
+    glide.setAttribute("aria-hidden", "true");
+    zone.prepend(glide);
+    glide.style.setProperty("--gx", (words[0]?.offsetLeft || 0) + "px");
+    glide.style.setProperty("--gy", (words[0]?.offsetTop || 0) + "px");
+    glide.style.setProperty("--gh", (words[0]?.offsetHeight || 0) + "px");
+    const refit = () => glideKey && glideTo(glideKey);
+    window.addEventListener("resize", refit);
+    document.fonts.ready.then(refit);
+    zone.addEventListener("animationend", (e) => {
+      if (e.animationName === "aa-flash") zone.classList.remove("is-flash");
+    });
+
+    lineNow("");
+    if (motion) runDemo();
   }
 
   window.addEventListener(
