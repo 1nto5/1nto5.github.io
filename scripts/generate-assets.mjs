@@ -1,7 +1,8 @@
 // One-shot asset generator. Run once with `bun scripts/generate-assets.mjs`.
-// Outputs public/favicon.svg, public/favicon.ico, public/apple-touch-icon.png, public/og.png.
+// Outputs public/favicon.svg, public/favicon.ico, public/apple-touch-icon.png, public/og.png, public/og-en.png.
 import sharp from "sharp";
 import { writeFile, mkdir } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
@@ -37,39 +38,76 @@ const faviconSvg = `<?xml version="1.0" encoding="UTF-8"?>
   ${mark(ICON_FG, ICON_ACCENT)}
 </svg>`;
 
-// 1200x630 share card - the page itself: mono name, the services line and
-// the accent cursor, on the Mocha ground.
+// 1200x630 share card - the page itself, left-aligned on the Mocha ground
+// (it reads better in chat apps than paper): the wordmark with the A.A cue
+// frozen on (both A's and the dot in the accent), the services line with
+// its accent underlines and "AI" sitting on the accent block, the status
+// line typing the AI phrases with the accent beam at its end, wrapped
+// between phrases with a hanging indent as on a phone, and the domain small
+// and muted. Sized to stay legible as a ~400px-wide thumbnail. JetBrains
+// Mono's advance is exactly 0.6em, so x positions are counted in cells.
 // One variant per locale, so the EN page never shares a Polish preview.
-const ogSvg = (tagline) => `<?xml version="1.0" encoding="UTF-8"?>
+const INK_2 = "#a6adc8";
+const MONO = "font-family=\"'JetBrains Mono', ui-monospace, monospace\"";
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+const ogSvg = ({ words, active, phrases }) => {
+  const X = 96;
+  // Wordmark.
+  const NAME = 100;
+  const nameY = 182;
+  // Services line.
+  const ZONE = 46;
+  const zoneY = 282;
+  const cz = ZONE * 0.6;
+  let col = 0;
+  let zone = "";
+  let marks = "";
+  words.forEach((w, i) => {
+    if (i) {
+      zone += `<tspan fill="${MUTE}"> / </tspan>`;
+      col += 3;
+    }
+    const x0 = X + col * cz;
+    const wpx = w.length * cz;
+    if (w === active) {
+      marks += `<rect x="${x0 - 6}" y="${zoneY - ZONE * 0.86}" width="${wpx + 12}" height="${ZONE * 1.14}" fill="${ACCENT}"/>`;
+      zone += `<tspan fill="${BG}">${esc(w)}</tspan>`;
+    } else {
+      marks += `<rect x="${x0}" y="${zoneY + 9}" width="${wpx}" height="3" fill="${ACCENT}" fill-opacity="0.6"/>`;
+      zone += `<tspan fill="${FG}">${esc(w)}</tspan>`;
+    }
+    col += w.length;
+  });
+  // Status line: "> " and the phrases, two rows split between phrases.
+  const ST = 34;
+  const cs = ST * 0.6;
+  const stY = 382;
+  const LH = 52;
+  const runs = phrases.map((p, i) => p + (i < phrases.length - 1 ? " ·" : ""));
+  const split = Math.ceil(runs.length / 2);
+  const rows = [runs.slice(0, split).join(" "), runs.slice(split).join(" ")];
+  const last = rows[rows.length - 1];
+  const beamX = X + (2 + last.length) * cs + ST * 0.375;
+  const beamY = stY + (rows.length - 1) * LH - ST * 0.94;
+  return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="${BG}"/>
-  <text x="72" y="70"
-        font-family="'JetBrains Mono', ui-monospace, monospace"
-        font-size="22"
-        letter-spacing="4"
-        fill="${MUTE}">ADRIAN ANTOSIAK</text>
-  <text x="72" y="290"
-        font-family="'JetBrains Mono', ui-monospace, monospace"
-        font-size="118"
-        font-weight="700"
-        fill="${FG}">Adrian<tspan fill="${ACCENT}">.</tspan></text>
-  <text x="72" y="418"
-        font-family="'JetBrains Mono', ui-monospace, monospace"
-        font-size="118"
-        font-weight="700"
-        fill="${FG}">Antosiak</text>
-  <text x="72" y="506"
-        font-family="'JetBrains Mono', ui-monospace, monospace"
-        font-size="34"
-        fill="${MUTE}">${tagline}</text>
-  <rect x="${72 + tagline.length * 20.4 + 14}" y="476" width="5" height="39" fill="${ACCENT}"/>
-  <text x="72" y="570"
-        font-family="'JetBrains Mono', ui-monospace, monospace"
-        font-size="22"
-        letter-spacing="2"
-        fill="${MUTE}" opacity="0.7">adrianantosiak.pl</text>
-  <g transform="translate(1040 36) scale(1.4)">${mark(FG, ACCENT)}</g>
+  <text x="${X}" y="${nameY}" ${MONO} font-size="${NAME}" font-weight="700" fill="${FG}"><tspan fill="${ACCENT}">A</tspan>drian<tspan fill="${ACCENT}">.A</tspan>ntosiak</text>
+  ${marks}
+  <text x="${X}" y="${zoneY}" ${MONO} font-size="${ZONE}" xml:space="preserve">${zone}</text>
+  <text x="${X}" y="${stY}" ${MONO} font-size="${ST}" fill="${MUTE}" xml:space="preserve">&gt; <tspan fill="${INK_2}">${esc(rows[0])}</tspan></text>
+  <text x="${X + 2 * cs}" y="${stY + LH}" ${MONO} font-size="${ST}" fill="${INK_2}" xml:space="preserve">${esc(rows[1])}</text>
+  <rect x="${beamX}" y="${beamY}" width="${ST * 0.13}" height="${ST * 1.15}" fill="${ACCENT}"/>
+  <text x="${X}" y="532" ${MONO} font-size="24" letter-spacing="1" fill="${MUTE}" opacity="0.8">adrianantosiak.pl</text>
 </svg>`;
+};
+
+const ogCard = (locale) => {
+  const t = JSON.parse(readFileSync(resolve(here, "..", "src", "i18n", `${locale}.json`), "utf8"));
+  const ai = t.scope.find((s) => s.key === "ai");
+  return ogSvg({ words: t.scope.map((s) => s.word), active: ai.word, phrases: ai.phrases });
+};
 
 await mkdir(OUT, { recursive: true });
 
@@ -104,13 +142,13 @@ await sharp(Buffer.from(faviconSvg))
 console.log("wrote apple-touch-icon.png");
 
 // og.png / og-en.png 1200x630
-await sharp(Buffer.from(ogSvg("aplikacje / AI / www")))
+await sharp(Buffer.from(ogCard("pl")))
   .resize(1200, 630)
   .png()
   .toFile(resolve(OUT, "og.png"));
 console.log("wrote og.png");
 
-await sharp(Buffer.from(ogSvg("apps / AI / web")))
+await sharp(Buffer.from(ogCard("en")))
   .resize(1200, 630)
   .png()
   .toFile(resolve(OUT, "og-en.png"));

@@ -230,7 +230,7 @@ button {
    Static by default - no JS - it lists all three lines, the idle prompt left
    out. With JS (:root[data-live]) the idle prompt and the three lines stack
    in one grid cell: all keep their box, so the cell is as tall as the
-   tallest line (two or three rows once a phone wraps it) and the centred
+   tallest line (two or three rows once a phone wraps it, three at 320px) and the centred
    column never changes height, so nothing moves. Everything sits on the
    cell's top edge, so the ">" never moves either. Only one is visible: the
    idle prompt, or the line named by #aa-status[data-area]. */
@@ -555,12 +555,13 @@ button {
   }
 }
 
-/* The terminal underneath the page: a canvas painted with faint punctuation
-   in 9.6 x 24 JetBrains Mono character cells, shown only through a soft
+/* The terminal underneath the page: a canvas painted with faint tokens of
+   the active area (code, AI, web; a dim mix when idle) in 9.6 x 24
+   JetBrains Mono character cells, shown only through a soft
    circle that the pointer drags around. The layer is inert - no hit
    testing - and it starts fully hidden, so a visitor who never moves a mouse
-   never sees it. The script in Home.astro creates it, gated on a real
-   pointer and on motion being welcome. */
+   never sees it. The script in Home.astro creates it, gated on motion being
+   welcome; on touch it only shows in short bursts (.is-burst). */
 .aa-grid {
   position: fixed;
   inset: 0;
@@ -577,6 +578,15 @@ button {
   color: var(--color-grid);
   -webkit-mask-image: radial-gradient(circle 190px at var(--x, 50%) var(--y, 50%), #000 0%, rgb(0 0 0 / 0.35) 45%, transparent 72%);
   mask-image: radial-gradient(circle 190px at var(--x, 50%) var(--y, 50%), #000 0%, rgb(0 0 0 / 0.35) 45%, transparent 72%);
+}
+
+/* Touch: a short burst around a tapped (or auto-played) word, in a circle
+   sized to a phone so the contact links below only catch its faint edge,
+   fading out a little slower than it came. */
+.aa-grid.is-burst {
+  transition: opacity 600ms ease-out;
+  -webkit-mask-image: radial-gradient(circle 130px at var(--x, 50%) var(--y, 50%), #000 0%, rgb(0 0 0 / 0.35) 45%, transparent 72%);
+  mask-image: radial-gradient(circle 130px at var(--x, 50%) var(--y, 50%), #000 0%, rgb(0 0 0 / 0.35) 45%, transparent 72%);
 }
 
 @media (prefers-reduced-motion: reduce) {

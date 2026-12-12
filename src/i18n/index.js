@@ -15,8 +15,17 @@ const PAGE_PATHS = {
   privacy: { pl: "/prywatnosc/", en: "/en/privacy/" },
 };
 
+// The share card (og.png / og-en.png, scripts/generate-assets.mjs) shows the
+// wordmark, the services line with "AI" active, the AI phrases on the status
+// line and the domain; its alt text says the same, from the same strings.
+function ogAlt(t) {
+  const ai = t.scope.find((s) => s.key === "ai");
+  return `Adrian Antosiak - ${t.scope.map((s) => s.word).join(" / ")} - ${ai.phrases.join(", ")} - adrianantosiak.pl`;
+}
+
 export function getMeta(locale, page = "home") {
   const isEn = locale === "en";
+  const t = DICT[isEn ? "en" : "pl"];
   const paths = PAGE_PATHS[page] ?? PAGE_PATHS.home;
   const localeBase = {
     lang: isEn ? "en" : "pl",
@@ -36,18 +45,16 @@ export function getMeta(locale, page = "home") {
       description: isEn
         ? "How personal data is handled on adrianantosiak.pl. No tracking, no analytics, no advertising cookies."
         : "Jak przetwarzane są dane osobowe w serwisie adrianantosiak.pl. Bez śledzenia, bez analityki, bez cookies reklamowych.",
-      ogImageAlt: isEn
-        ? "Adrian Antosiak - Privacy Policy"
-        : "Adrian Antosiak - Polityka prywatności",
+      ogImageAlt: ogAlt(t),
     };
   }
 
   return {
     ...localeBase,
     title: "Adrian Antosiak",
-    description: isEn
-      ? "Adrian Antosiak - apps / AI / web"
-      : "Adrian Antosiak - aplikacje / AI / www",
-    ogImageAlt: "Adrian Antosiak",
+    // One short factual line built from the three areas of `scope` (the
+    // services line and its status-line phrases), in the i18n files.
+    description: t.description,
+    ogImageAlt: ogAlt(t),
   };
 }

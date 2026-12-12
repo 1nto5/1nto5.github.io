@@ -1,5 +1,6 @@
 {
   "langName": "English",
+  "description": "Apps / AI / web: web apps and internal tools, automations and AI assistants, AI-readable company websites.",
   "scope": [
     {
       "key": "apps",
@@ -7,7 +8,8 @@
       "phrases": [
         "web apps",
         "internal tools",
-        "integrations"
+        "integrations",
+        "maintenance"
       ]
     },
     {
@@ -15,6 +17,7 @@
       "word": "AI",
       "phrases": [
         "automations",
+        "document workflows",
         "AI assistants",
         "training"
       ]
@@ -24,7 +27,8 @@
       "word": "web",
       "phrases": [
         "company websites",
-        "landing pages"
+        "landing pages",
+        "AI-readable websites"
       ]
     }
   ],
@@ -40,11 +44,11 @@
     "sections": [
       [
         "Data controller",
-        "The data controller is Adrian Antosiak. For anything related to personal data, contact kontakt@adrianantosiak.pl."
+        "The data controller is Adrian Antosiak. For anything related to personal data, contact hi@adrianantosiak.pl."
       ],
       [
         "What data is collected",
-        "Visiting the site on its own does not store personal data on my side. The host, GitHub Pages, may keep technical server logs (IP address, user-agent, request time) under its own policy - I have no access to them. If you email kontakt@adrianantosiak.pl or call, I retain your name, email or phone number, and the content of your inquiry."
+        "Visiting the site on its own does not store personal data on my side. The host, GitHub Pages, may keep technical server logs (IP address, user-agent, request time) under its own policy - I have no access to them. If you email hi@adrianantosiak.pl or call, I retain your name, email or phone number, and the content of your inquiry."
       ],
       [
         "Legal basis",
@@ -64,15 +68,15 @@
       ],
       [
         "Your rights",
-        "You have the right to: access your data, rectify it, erase it, restrict processing, object, data portability, and lodge a complaint with Poland's supervisory authority, the President of the Personal Data Protection Office (uodo.gov.pl). To exercise these rights, email kontakt@adrianantosiak.pl."
+        "You have the right to: access your data, rectify it, erase it, restrict processing, object, data portability, and lodge a complaint with Poland's supervisory authority, the President of the Personal Data Protection Office (uodo.gov.pl). To exercise these rights, email hi@adrianantosiak.pl."
       ],
       [
         "Contact",
-        "For any questions related to personal data, email kontakt@adrianantosiak.pl."
+        "For any questions related to personal data, email hi@adrianantosiak.pl."
       ]
     ],
     "updated_l": "Last updated",
-    "updated_v": "2026-08-31",
+    "updated_v": "2026-12-12",
     "back_home_l": "← Home"
   }
 }

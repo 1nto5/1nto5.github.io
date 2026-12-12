@@ -1,9 +1,10 @@
 ---
 import "../styles/global.css";
-import { getMeta } from "../i18n/index.js";
+import { getMeta, getTranslations } from "../i18n/index.js";
 
 const { locale = "pl", page = "home" } = Astro.props;
 const meta = getMeta(locale, page);
+const t = getTranslations(locale);
 const SITE = "https://adrianantosiak.pl";
 const canonical = SITE + meta.path;
 const ogImage = SITE + (locale === "en" ? "/og-en.png" : "/og.png");
@@ -15,7 +16,8 @@ const personJsonLd = {
   "@type": "Person",
   name: "Adrian Antosiak",
   url: SITE + "/",
-  email: "mailto:kontakt@adrianantosiak.pl",
+  // The address the page in this locale shows (czesc@ / hi@).
+  email: `mailto:${t.email_addr}`,
   telephone: "+48503751676",
   knowsLanguage: ["pl", "en"],
 };
@@ -49,6 +51,9 @@ const websiteJsonLd = {
     <link rel="alternate" hreflang="pl" href={altPl} />
     <link rel="alternate" hreflang="en" href={altEn} />
     <link rel="alternate" hreflang="x-default" href={altPl} />
+    {page === "home" && (
+      <link rel="alternate" type="text/markdown" href={SITE + (locale === "en" ? "/en/llms.txt" : "/llms.txt")} />
+    )}
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />

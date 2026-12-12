@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
+# The page as Markdown for AI agents: https://adrianantosiak.pl/llms.txt (EN: /en/llms.txt)
 Sitemap: https://adrianantosiak.pl/sitemap-index.xml

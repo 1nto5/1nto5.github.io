@@ -183,36 +183,65 @@ const lines = t.scope.map((s: { key: string; phrases: string[] }) => ({
 
 <script>
   // The pointer uncovers the terminal underneath the page: a buffer that is
-  // still computing something - faint, meaningless punctuation sitting in
-  // 9.6 x 24 character cells (one 16px JetBrains Mono cell), shown only
-  // inside a soft circle that follows the cursor. While the pointer moves, a
-  // few dozen cells around it are rewritten every tick, so the buffer keeps
-  // churning; the rest of the canvas is never touched. Three seconds after
+  // still computing something - faint scraps of the work itself, short
+  // tokens of code, AI and web (2026-12-12, Adrian's request; before that it
+  // was random punctuation), laid on 9.6 x 24 character cells (one 16px
+  // JetBrains Mono cell) and shown only inside a soft circle that follows
+  // the cursor. The buffer speaks the active area of the services line (the
+  // status line's data-area, whether a visitor or the auto-play set it):
+  // code tokens for apps, AI tokens for AI, web tokens for web, and a
+  // sparser, dimmer mix of all three when no area is active. While the
+  // pointer moves, a dozen slots around it are rewritten every tick, so the
+  // buffer keeps churning and drifts to the current area's set; the rest of
+  // the canvas is never touched. Three seconds after
   // the last move the loop stops - the layer stays where it is, but nothing
   // keeps changing or running on its own - and the next move restarts it.
   // A move writes two custom properties on rAF and touches no layout.
-  // Pointer-only and motion-safe: touch and prefers-reduced-motion never see
-  // it. The canvas is created here rather than in the markup: Astro's
+  // Touch (no hover, 2026-12-12, Adrian's request) gets short bursts instead
+  // of a pointer: when a word is tapped, or the auto-play moves to the next
+  // word, the services script sends an "aa-burst" event with the word's
+  // centre and area; the field opens around that word in a smaller circle
+  // with that area's tokens, churns for BURST ms and fades out to nothing.
+  // A new burst replaces the old one, an empty key (end card, tap elsewhere,
+  // auto-play stopped) ends it, and the loop stops with the burst: nothing
+  // runs while idle. prefers-reduced-motion never sees the field at all.
+  // The canvas is created here rather than in the markup: Astro's
   // compiler moves a <canvas>'s closing tag past whatever follows it, which
   // swallowed the whole page into the layer. Without JS there is no layer.
-  const wants =
-    window.matchMedia("(hover: hover)").matches &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = window.matchMedia("(hover: hover)").matches;
+  const wants = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if (wants) {
     const grid = document.createElement("canvas");
-    grid.className = "aa-grid";
+    grid.className = fine ? "aa-grid" : "aa-grid is-burst";
     grid.setAttribute("aria-hidden", "true");
     document.body.prepend(grid);
 
     const CELL_W = 9.6;
     const CELL_H = 24;
-    const GLYPHS = ".:-+/\\|_=*'`";
-    const DENSITY = 0.55;
-    // The mask fades out at 72% of 190px; churn a little past that.
-    const RADIUS = 150;
+    // A token is a few cells wide; each row is cut into slots of SLOT cells
+    // (the longest token plus a gap), and a slot holds one token or nothing,
+    // so tokens never touch and every character still sits in its own cell.
+    const SLOT = 5;
+    const TOKENS: Record<string, string[]> = {
+      apps: ["{ }", "</>", "=>", "()", "[]", "fn", "api", "db", "get", "post", "if", ";"],
+      ai: ["AI", ">_", "llm", "rag", "ocr", "pdf", "@", "→", "✓", "?", "tok", "ctx"],
+      web: ["www", "://", "<a>", "<h1>", "/", "#", ".pl", "seo", "200", "css", "llms"],
+    };
+    const MIX = Object.values(TOKENS).flat();
+    // Share of slots filled, and ink strength: an area fills the buffer,
+    // idle is fewer and dimmer.
+    const DENSITY = 0.7;
+    const DENSITY_IDLE = 0.45;
+    const ALPHA_IDLE = 0.65;
+    // The mask fades out at 72% of 190px (130px for a burst, see .is-burst);
+    // churn a little past that.
+    const RADIUS = fine ? 150 : 100;
+    // How long a touch burst churns before it fades (the fade is CSS).
+    const BURST = 1400;
     const TICK = 70;
-    const CHURN = 36;
+    const CHURN = 12;
+    const statusEl = document.getElementById("aa-status");
     // Stop churning this long after the last move. Moving content that runs
     // past five seconds needs a pause control; a still pointer is the pause.
     const IDLE = 3000;
@@ -221,17 +250,28 @@ const lines = t.scope.map((s: { key: string; phrases: string[] }) => ({
     let raf = 0;
     let ctx: CanvasRenderingContext2D | null = null;
     let cols = 0;
+    let slots = 0;
     let rows = 0;
     let visible = false;
     let last = 0;
     let moved = 0;
 
-    const cell = (c: number, r: number) => {
-      if (!ctx || c < 0 || r < 0 || c >= cols || r >= rows) return;
-      ctx.clearRect(c * CELL_W, r * CELL_H, CELL_W, CELL_H);
-      if (Math.random() > DENSITY) return;
-      const g = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-      ctx.fillText(g, (c + 0.5) * CELL_W, (r + 0.5) * CELL_H);
+    // Rewrites one slot: clears it, then maybe puts a token from the active
+    // area's set at a random cell inside it, one character per cell.
+    const slot = (s: number, r: number, key = statusEl?.dataset.area || "") => {
+      if (!ctx || s < 0 || r < 0 || s >= slots || r >= rows) return;
+      const x = s * SLOT * CELL_W;
+      ctx.clearRect(x, r * CELL_H, SLOT * CELL_W, CELL_H);
+      const set = TOKENS[key];
+      if (Math.random() > (set ? DENSITY : DENSITY_IDLE)) return;
+      const pool = set || MIX;
+      const tok = pool[Math.floor(Math.random() * pool.length)];
+      // The slot's last cell always stays empty, so tokens never touch.
+      const at = Math.floor(Math.random() * (SLOT - tok.length));
+      ctx.globalAlpha = set ? 1 : ALPHA_IDLE;
+      for (let i = 0; i < tok.length; i++) {
+        if (tok[i] !== " ") ctx.fillText(tok[i], x + (at + i + 0.5) * CELL_W, (r + 0.5) * CELL_H);
+      }
     };
 
     const paint = () => {
@@ -248,17 +288,18 @@ const lines = t.scope.map((s: { key: string; phrases: string[] }) => ({
       ctx.textBaseline = "middle";
       ctx.textAlign = "center";
       cols = Math.ceil(w / CELL_W);
+      slots = Math.ceil(cols / SLOT);
       rows = Math.ceil(h / CELL_H);
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cell(c, r);
+      for (let r = 0; r < rows; r++) for (let s = 0; s < slots; s++) slot(s, r);
     };
 
-    const churn = () => {
-      const rc = Math.ceil(RADIUS / CELL_W);
+    const churn = (key?: string) => {
+      const rs = Math.ceil(RADIUS / (CELL_W * SLOT));
       const rr = Math.ceil(RADIUS / CELL_H);
-      const cc = Math.floor(px / CELL_W);
+      const cs = Math.floor(px / (CELL_W * SLOT));
       const cr = Math.floor(py / CELL_H);
       for (let i = 0; i < CHURN; i++) {
-        cell(cc + Math.round((Math.random() * 2 - 1) * rc), cr + Math.round((Math.random() * 2 - 1) * rr));
+        slot(cs + Math.round((Math.random() * 2 - 1) * rs), cr + Math.round((Math.random() * 2 - 1) * rr), key);
       }
     };
 
@@ -280,7 +321,48 @@ const lines = t.scope.map((s: { key: string; phrases: string[] }) => ({
       attributeFilter: ["data-theme"],
     });
 
-    window.addEventListener(
+    // Touch: bursts only (see the top of this script).
+    let burstKey = "";
+    let burstEnd = 0;
+    const burstFrame = (t: number) => {
+      raf = 0;
+      if (t >= burstEnd) {
+        grid.style.opacity = "0";
+        return;
+      }
+      if (t - last >= TICK) {
+        last = t;
+        churn(burstKey);
+      }
+      raf = requestAnimationFrame(burstFrame);
+    };
+    if (!fine) {
+      window.addEventListener("aa-burst", (e) => {
+        const d = (e as CustomEvent<{ key: string; x: number; y: number }>).detail;
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        burstKey = d.key;
+        if (!burstKey || !ctx) {
+          grid.style.opacity = "0";
+          return;
+        }
+        px = d.x;
+        py = d.y;
+        grid.style.setProperty("--x", px + "px");
+        grid.style.setProperty("--y", py + "px");
+        // The circle opens already speaking the new area.
+        const rs = Math.ceil(RADIUS / (CELL_W * SLOT));
+        const rr = Math.ceil(RADIUS / CELL_H);
+        const cs = Math.floor(px / (CELL_W * SLOT));
+        const cr = Math.floor(py / CELL_H);
+        for (let r = cr - rr; r <= cr + rr; r++) for (let s = cs - rs; s <= cs + rs; s++) slot(s, r, burstKey);
+        grid.style.opacity = "1";
+        burstEnd = performance.now() + BURST;
+        raf = requestAnimationFrame(burstFrame);
+      });
+    }
+
+    if (fine) window.addEventListener(
       "pointermove",
       (e) => {
         if (e.pointerType === "touch") return;
@@ -296,7 +378,7 @@ const lines = t.scope.map((s: { key: string; phrases: string[] }) => ({
       { passive: true },
     );
 
-    document.addEventListener("pointerleave", () => {
+    if (fine) document.addEventListener("pointerleave", () => {
       visible = false;
       grid.style.opacity = "0";
     });
@@ -430,14 +512,17 @@ const lines = t.scope.map((s: { key: string; phrases: string[] }) => ({
   // its phrases, holds them long enough to read, and the cursor erases them
   // back to "> " before the next word; after the last one the block fades,
   // the line rests at idle, and the round repeats, DEMO_ROUNDS times in all
-  // (about 23 s), closing with one soft flash of the three underlines. It
+  // (about 24 s), closing with one soft flash of the three underlines. It
   // is only an invitation: anything the visitor does with the words, a tap
   // anywhere, Escape or the end card (every path into setArea) stops it for
   // good, and from then on the visitor's own state is the only state. It
   // never touches aria-expanded or the `area` the visitor's input works from.
   const DEMO_START = 1120;
-  const DEMO_HOLD = 1300;
-  const DEMO_REST = 1000;
+  const DEMO_HOLD = 1150;
+  const DEMO_REST = 800;
+  // The auto-play types a little quicker than the base rhythm, so the
+  // longer lines (four phrases since 2026-12-12) keep the total near 24 s.
+  const DEMO_PACE = 0.8;
   const DEMO_ROUNDS = 2;
   let demoOn = false;
 
@@ -450,7 +535,8 @@ const lines = t.scope.map((s: { key: string; phrases: string[] }) => ({
       if (round && !(await wait(DEMO_REST, my))) return;
       for (const key of keys) {
         glideTo(key);
-        if (!(await typeLine(key, my, 1))) return;
+        burst(key);
+        if (!(await typeLine(key, my, DEMO_PACE))) return;
         if (!(await wait(DEMO_HOLD, my))) return;
         if (!(await eraseLine(key, my))) return;
       }
@@ -461,10 +547,24 @@ const lines = t.scope.map((s: { key: string; phrases: string[] }) => ({
     zone?.classList.add("is-flash");
   }
 
+  // Touch burst of the token field around a word (first script); "" ends
+  // the one running. Without the field (fine pointer, reduced motion) no
+  // one listens.
+  function burst(key: string) {
+    const w = key ? words.find((x) => x.dataset.area === key) : null;
+    const r = w?.getBoundingClientRect();
+    window.dispatchEvent(
+      new CustomEvent("aa-burst", {
+        detail: { key: r ? key : "", x: r ? r.left + r.width / 2 : 0, y: r ? r.top + r.height / 2 : 0 },
+      }),
+    );
+  }
+
   function stopDemo() {
     zone?.classList.remove("is-flash");
     if (!demoOn) return;
     demoOn = false;
+    burst("");
     job++;
     glideTo(area);
     lineNow(area);
@@ -476,6 +576,7 @@ const lines = t.scope.map((s: { key: string; phrases: string[] }) => ({
     area = next;
     words.forEach((w) => w.setAttribute("aria-expanded", String(w.dataset.area === area)));
     glideTo(area);
+    if (pointer === "touch") burst(area);
     const my = ++job;
     // The visitor's own hover types a little quicker than the auto-play.
     if (area && motion) typeLine(area, my, 0.6);
@@ -485,6 +586,8 @@ const lines = t.scope.map((s: { key: string; phrases: string[] }) => ({
   function show(on: boolean) {
     if (!home || !end || end.hidden === !on) return;
     if (lock) return;
+    // A swipe to the card (or back) ends any burst of the token field.
+    burst("");
     // The page loads static; only a return from the card paints the copy
     // back in (.aa-again in global.css).
     home.classList.add("is-back");
