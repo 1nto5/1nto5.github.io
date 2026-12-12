@@ -49,6 +49,9 @@ const websiteJsonLd = {
     <link rel="alternate" hreflang="pl" href={altPl} />
     <link rel="alternate" hreflang="en" href={altEn} />
     <link rel="alternate" hreflang="x-default" href={altPl} />
+    {page === "home" && (
+      <link rel="alternate" type="text/markdown" href={SITE + (locale === "en" ? "/en/llms.txt" : "/llms.txt")} />
+    )}
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />

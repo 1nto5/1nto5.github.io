@@ -45,9 +45,9 @@ export function getMeta(locale, page = "home") {
   return {
     ...localeBase,
     title: "Adrian Antosiak",
-    description: isEn
-      ? "Adrian Antosiak - apps / AI / web"
-      : "Adrian Antosiak - aplikacje / AI / www",
+    // One short factual line built from the three areas of `scope` (the
+    // services line and its status-line phrases), in the i18n files.
+    description: DICT[isEn ? "en" : "pl"].description,
     ogImageAlt: "Adrian Antosiak",
   };
 }

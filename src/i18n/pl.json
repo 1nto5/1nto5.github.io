@@ -1,5 +1,6 @@
 {
   "langName": "Polski",
+  "description": "Aplikacje / AI / www: aplikacje webowe i narzędzia wewnętrzne, automatyzacje i asystenci AI, strony firmowe czytelne dla AI.",
   "scope": [
     {
       "key": "apps",
@@ -7,7 +8,8 @@
       "phrases": [
         "aplikacje webowe",
         "narzędzia wewnętrzne",
-        "integracje"
+        "integracje",
+        "utrzymanie"
       ]
     },
     {
@@ -15,6 +17,7 @@
       "word": "AI",
       "phrases": [
         "automatyzacje",
+        "obieg dokumentów",
         "asystenci AI",
         "szkolenia"
       ]
@@ -24,7 +27,8 @@
       "word": "www",
       "phrases": [
         "strony firmowe",
-        "landing page"
+        "landing page",
+        "strony czytelne dla AI"
       ]
     }
   ],

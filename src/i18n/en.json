@@ -1,5 +1,6 @@
 {
   "langName": "English",
+  "description": "Apps / AI / web: web apps and internal tools, automations and AI assistants, AI-readable company websites.",
   "scope": [
     {
       "key": "apps",
@@ -7,7 +8,8 @@
       "phrases": [
         "web apps",
         "internal tools",
-        "integrations"
+        "integrations",
+        "maintenance"
       ]
     },
     {
@@ -15,6 +17,7 @@
       "word": "AI",
       "phrases": [
         "automations",
+        "document workflows",
         "AI assistants",
         "training"
       ]
@@ -24,7 +27,8 @@
       "word": "web",
       "phrases": [
         "company websites",
-        "landing pages"
+        "landing pages",
+        "AI-readable websites"
       ]
     }
   ],

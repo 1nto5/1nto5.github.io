@@ -430,14 +430,17 @@ const lines = t.scope.map((s: { key: string; phrases: string[] }) => ({
   // its phrases, holds them long enough to read, and the cursor erases them
   // back to "> " before the next word; after the last one the block fades,
   // the line rests at idle, and the round repeats, DEMO_ROUNDS times in all
-  // (about 23 s), closing with one soft flash of the three underlines. It
+  // (about 24 s), closing with one soft flash of the three underlines. It
   // is only an invitation: anything the visitor does with the words, a tap
   // anywhere, Escape or the end card (every path into setArea) stops it for
   // good, and from then on the visitor's own state is the only state. It
   // never touches aria-expanded or the `area` the visitor's input works from.
   const DEMO_START = 1120;
-  const DEMO_HOLD = 1300;
-  const DEMO_REST = 1000;
+  const DEMO_HOLD = 1150;
+  const DEMO_REST = 800;
+  // The auto-play types a little quicker than the base rhythm, so the
+  // longer lines (four phrases since 2026-12-12) keep the total near 24 s.
+  const DEMO_PACE = 0.8;
   const DEMO_ROUNDS = 2;
   let demoOn = false;
 
@@ -450,7 +453,7 @@ const lines = t.scope.map((s: { key: string; phrases: string[] }) => ({
       if (round && !(await wait(DEMO_REST, my))) return;
       for (const key of keys) {
         glideTo(key);
-        if (!(await typeLine(key, my, 1))) return;
+        if (!(await typeLine(key, my, DEMO_PACE))) return;
         if (!(await wait(DEMO_HOLD, my))) return;
         if (!(await eraseLine(key, my))) return;
       }

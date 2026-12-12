@@ -230,7 +230,7 @@ button {
    Static by default - no JS - it lists all three lines, the idle prompt left
    out. With JS (:root[data-live]) the idle prompt and the three lines stack
    in one grid cell: all keep their box, so the cell is as tall as the
-   tallest line (two or three rows once a phone wraps it) and the centred
+   tallest line (two or three rows once a phone wraps it, three at 320px) and the centred
    column never changes height, so nothing moves. Everything sits on the
    cell's top edge, so the ">" never moves either. Only one is visible: the
    idle prompt, or the line named by #aa-status[data-area]. */
