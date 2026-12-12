@@ -1,6 +1,5 @@
 ---
 import { getTranslations } from "../i18n/index.js";
-import Intro from "./Intro.astro";
 
 const { locale = "pl" } = Astro.props;
 const t = getTranslations(locale);
@@ -9,13 +8,20 @@ const otherHref = otherLocale === "en" ? "/en/" : "/";
 const otherLabel = otherLocale === "en" ? "EN" : "PL";
 const privacyHref = locale === "en" ? "/en/privacy/" : "/prywatnosc/";
 const tel = t.phone.replace(/\s/g, "");
-const railClass = "aa-rev aa-rise text-[0.6875rem] uppercase tracking-[0.18em] text-ink-3";
+const railClass = "aa-rev text-[0.6875rem] uppercase tracking-[0.18em] text-ink-3";
 ---
 
 <!-- Terminal register: everything is mono, the services line ends in a
      beam cursor, and 1rem (16px at the default root size) / 1.6 echoes the
      Ghostty config's font-size 16 with adjust-cell-height 12%. -->
-<Intro />
+<script is:inline>
+  // Pre-paint: motion is welcome only with JS and without
+  // prefers-reduced-motion. data-live gates the A.A cue on the wordmark;
+  // without it the page is static from the first frame.
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.dataset.live = "on";
+  }
+</script>
 
 <div class="relative z-10 flex min-h-svh flex-col px-6 py-6 font-mono md:px-10 md:py-8 lg:px-16">
   <!-- One column governs every edge: the controls, the name and the footer
@@ -27,15 +33,13 @@ const railClass = "aa-rev aa-rise text-[0.6875rem] uppercase tracking-[0.18em] t
         hreflang={otherLocale}
         class={railClass}
         data-label={otherLabel}
-        style="animation-delay: calc(var(--rise-base, 0s) + 0.52s)"
       >{otherLabel}</a>
 
       <button
         id="theme-toggle"
         type="button"
         aria-label={t.theme_l}
-        class="aa-rev aa-rise -mx-1.5 -my-1.5 p-1.5 text-ink-3"
-        style="animation-delay: calc(var(--rise-base, 0s) + 0.58s)"
+        class="aa-rev -mx-1.5 -my-1.5 p-1.5 text-ink-3"
       >
         <svg viewBox="0 0 20 20" class="only-dark h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
           <circle cx="10" cy="10" r="3.4" />
@@ -50,23 +54,24 @@ const railClass = "aa-rev aa-rise text-[0.6875rem] uppercase tracking-[0.18em] t
     <main class="flex flex-1 items-center">
       <div id="aa-home" class="max-w-[620px]">
         <!-- The wordmark is the monogram written out: letter, accent dot,
-             letter. The three spans are also what the intro lands on, so it
-             measures real glyph boxes instead of counting characters. The
+             letter. The three spans carry the A.A cue (global.css): on
+             load the two A's light up in the accent beside the dot, so the
+             name reads as A.A for a beat, then settle back to ink. The
              aria-label keeps the spoken name a name, not "Adrian dot". -->
         <h1
           aria-label="Adrian Antosiak"
-          class="aa-rise text-[clamp(1.75rem,0.48rem_+_5.2vw,3.25rem)] font-bold leading-[1.1] text-ink"
-          style="animation-delay: calc(var(--rise-base, 0s) + 0.16s)"
+          class="aa-again text-[clamp(1.75rem,0.48rem_+_5.2vw,3.25rem)] font-bold leading-[1.1] text-ink"
+          style="animation-delay: 0.16s"
         ><span data-glyph="a1">A</span>drian<span data-glyph="dot" class="text-accent">.</span><span data-glyph="a2">A</span>ntosiak</h1>
 
         <p
-          class="aa-rise mt-4 text-[0.9375rem] leading-[1.6] text-ink-2 md:text-[1rem]"
-          style="animation-delay: calc(var(--rise-base, 0s) + 0.28s)"
+          class="aa-again mt-4 text-[0.9375rem] leading-[1.6] text-ink-2 md:text-[1rem]"
+          style="animation-delay: 0.28s"
         >
           {t.lead}<span class="aa-cursor ml-1.5" aria-hidden="true"></span>
         </p>
 
-        <div class="aa-rise mt-10 flex flex-col items-start gap-1.5" style="animation-delay: calc(var(--rise-base, 0s) + 0.4s)">
+        <div class="aa-again mt-10 flex flex-col items-start gap-1.5" style="animation-delay: 0.4s">
           <a
             href={`mailto:${t.email_addr}`}
             data-label={t.email_addr}
@@ -119,7 +124,6 @@ const railClass = "aa-rev aa-rise text-[0.6875rem] uppercase tracking-[0.18em] t
         href={privacyHref}
         class={railClass}
         data-label={t.privacy_l}
-        style="animation-delay: calc(var(--rise-base, 0s) + 0.64s)"
       >{t.privacy_l}</a>
     </footer>
   </div>
@@ -129,7 +133,7 @@ const railClass = "aa-rev aa-rise text-[0.6875rem] uppercase tracking-[0.18em] t
 <script>
   // The pointer uncovers the terminal underneath the page: a buffer that is
   // still computing something - faint, meaningless punctuation sitting in
-  // the same 9.6 x 24 character cells the intro assembles from, shown only
+  // 9.6 x 24 character cells (one 16px JetBrains Mono cell), shown only
   // inside a soft circle that follows the cursor. While the pointer moves, a
   // few dozen cells around it are rewritten every tick, so the buffer keeps
   // churning; the rest of the canvas is never touched. Three seconds after
@@ -260,8 +264,9 @@ const railClass = "aa-rev aa-rise text-[0.6875rem] uppercase tracking-[0.18em] t
   function show(on) {
     if (!home || !end || end.hidden === !on) return;
     if (lock) return;
-    // Coming back, the copy should not wait for an intro that already ran.
-    home.style.setProperty("--rise-base", "0s");
+    // The page loads static; only a return from the card paints the copy
+    // back in (.aa-again in global.css).
+    home.classList.add("is-back");
     const from = on ? home : end;
     const to = on ? end : home;
     const focused = document.activeElement;

@@ -163,12 +163,14 @@ button {
   outline-color: var(--color-ink);
 }
 
-/* Entry reveal: every element paints itself in from the left, in steps, the
-   way a terminal fills a screen - the same clip-path idea the hover
-   highlight uses, so the page has one motion language instead of two. The
-   right edge overshoots slightly so nothing clips its own last pixel.
-   Delays are inline per element and all offset by --rise-base, which the
-   intro sets before first paint so the copy waits for the monogram.
+/* Paint-in: an element paints itself in from the left, in steps, the way a
+   terminal fills a screen - the same clip-path idea the hover highlight
+   uses, so the page has one motion language instead of two. The right edge
+   overshoots slightly so nothing clips its own last pixel. The home page
+   loads static (no entry reveal since 2026-12-12); this runs on the end
+   card's lines (.aa-rise), on the home copy when it comes back from the card
+   (.aa-again under #aa-home.is-back) and on the 404. Delays are inline per
+   element.
    Fill mode is "backwards", not "both", and that is load-bearing: it holds
    the clipped from-state through the delay so nothing flashes in early, but
    leaves no clip behind afterwards. With "both" a stepped animation rests on
@@ -183,14 +185,43 @@ button {
   }
 }
 
-.aa-rise {
+.aa-rise,
+#aa-home.is-back .aa-again {
   animation: aa-paint 0.32s steps(14, end) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aa-rise {
+  .aa-rise,
+  #aa-home.is-back .aa-again {
     animation: none;
   }
+}
+
+/* The A.A cue, the only thing that moves on load. The wordmark is the
+   monogram written out, so for a beat the two A's take the accent the dot
+   already wears - the name reads as A.A - then settle back to ink in a few
+   terminal steps. In place, once, under a second; the text is readable from
+   the first frame. Gated on data-live (set pre-paint in Home.astro only with
+   JS and without prefers-reduced-motion), so no-JS and reduced motion get the
+   static name. Replays when the copy returns from the end card, since the
+   block comes back from display: none. */
+@keyframes aa-mark {
+  0%,
+  35% {
+    color: var(--color-accent);
+  }
+  100% {
+    color: var(--color-ink);
+  }
+}
+
+:root[data-live] [data-glyph="a1"],
+:root[data-live] [data-glyph="a2"] {
+  animation: aa-mark 0.9s steps(5, end) 0.1s backwards;
+}
+
+:root[data-live] [data-glyph="a2"] {
+  animation-delay: 0.22s;
 }
 
 /* The end card opens like the iris old cartoons closed on, in reverse: a
@@ -306,19 +337,6 @@ button {
   }
 }
 
-/* The entry intro paints over everything for its ~1.6s, then removes itself. */
-#aa-intro {
-  position: fixed;
-  inset: 0;
-  /* A canvas is a replaced element: with width auto it takes its attribute
-     size as its CSS size and inset: 0 cannot stretch it, so the drawing
-     lands at DPR scale in the corner. The explicit size is load-bearing. */
-  width: 100%;
-  height: 100%;
-  z-index: 50;
-  pointer-events: none;
-}
-
 /* The terminal underneath the page: a canvas painted with faint punctuation
    in 9.6 x 24 JetBrains Mono character cells, shown only through a soft
    circle that the pointer drags around. The layer is inert - no hit
@@ -328,8 +346,9 @@ button {
 .aa-grid {
   position: fixed;
   inset: 0;
-  /* A canvas is a replaced element: the explicit size is load-bearing,
-     see #aa-intro. */
+  /* A canvas is a replaced element: with width auto it takes its attribute
+     size as its CSS size and inset: 0 cannot stretch it, so the drawing
+     lands at DPR scale in the corner. The explicit size is load-bearing. */
   width: 100%;
   height: 100%;
   z-index: 0;
